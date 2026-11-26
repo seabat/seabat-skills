@@ -1,0 +1,9 @@
+{
+  "name": "seabat-skills",
+  "description": "ディスク容量の整理・GIF 変換・Kotlin コード改善・PR 作成を行う、プロジェクトに依存しない汎用スキル集",
+  "version": "1.0.0",
+  "author": {
+    "name": "seabat"
+  },
+  "homepage": "https://github.com/seabat/seabat-skills"
+}

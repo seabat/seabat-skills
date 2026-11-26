@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "seabat",
+  "owner": {
+    "name": "seabat"
+  },
+  "metadata": {
+    "description": "seabat が作成した生成AIエージェント向けスキル集"
+  },
+  "plugins": [
+    {
+      "name": "seabat-skills",
+      "source": "./plugins/seabat-skills",
+      "description": "ディスク容量の整理・GIF 変換・Kotlin コード改善・PR 作成を行う、プロジェクトに依存しない汎用スキル集"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+# seabat-skills
+
+生成AIエージェント向けのスキルを配置するリポジトリ。
+Claude Code には**プラグイン**としてインストールする（marketplace = `seabat` / plugin = `seabat-skills`）。
+
+## 構成
+
+リポジトリ直下がマーケットプレース、プラグイン本体は `plugins/seabat-skills/` 配下。
+
+- `.claude-plugin/marketplace.json` — マーケットプレース定義（`source: "./plugins/seabat-skills"`）
+- `plugins/seabat-skills/.claude-plugin/plugin.json` — プラグイン定義（name / description / version / author）
+- `plugins/seabat-skills/skills/<skill-name>/SKILL.md` — スキル本体
+- `plugins/seabat-skills/agents/` — サブエージェント（将来追加する場合はここ。`skills/` と同列に置く）
+
+## スキル追加・修正の手順
+
+1. `plugins/seabat-skills/skills/<skill-name>/SKILL.md` を作る
+2. `claude plugin validate plugins/seabat-skills` で manifest を検証する
+3. `bash .github/scripts/check-skills.sh` でスキル本体を検証する
+4. `claude plugin details seabat-skills@seabat` でスキルが列挙されるか確認する
+5. 実際に `/<skill-name>` で呼び出して動作確認する
+6. `plugin.json` の `version` を上げる（main 追従運用なのでタグは打たない）
+
+## 必ず守るルール
+
+### ファイル名・frontmatter
+
+- **`SKILL.md` は大文字**。macOS は大文字小文字を区別しないため小文字 `skill.md` でも手元では動くが、
+  **Linux・CI ではスキルとして検出されない**
+- frontmatter に `name` と `description` は必須。`name` はディレクトリ名と一致させる
+- `description` は起動条件（どんな依頼で発動するか）を含めて書く
+- `description` は**毎セッションのコンテキストに常駐する**（always-on トークン）。
+  必要な起動条件は落とさず、冗長な説明は避ける
+
+### 同梱スクリプトの参照
+
+- スキル内のスクリプトは **`"${CLAUDE_SKILL_DIR}/scripts/<name>.sh"`** で参照する
+- **`~/.claude/skills/...` の絶対パスを書いてはならない**。
+  プラグインとして配布するとそのパスには存在せず、動かなくなる
+
+### 公開リポジトリとして書いてはならないもの
+
+このリポジトリは public。以下を SKILL.md・スクリプト・ドキュメントに書かない。
+
+- **業務・個人のプロジェクト名**（アプリ名、バンドル ID、リポジトリ名、キャッシュディレクトリ名など）
+- **個人の環境構成**（リポジトリ置き場のディレクトリ名、`/Users/<名前>` の絶対パス、ホスト名、
+  端末管理ツールの製品名など所属が推測できるもの）
+- **個人マシンの実測値**（「約 14G」のような具体的な容量・件数）
+
+環境に依存する値は**ハードコードせず引数化し、既定値も置かない**。
+未指定なら SKILL.md 側の手順でユーザーに尋ねる。
+
+`~/Library/Caches` や `~/.gradle` のような **macOS・開発ツール標準のパスは問題ない**（誰の環境にも存在する）。
+固有名が必要になる処理は、ディレクトリを**動的に列挙してサイズの大きいものを検出する**形に一般化する。
+
+> 禁止したい固有名そのものを CI の検査リストに書くと、消したい文字列をリポジトリに残すことになる。
+> 自動チェックには載せず、このルールに従って書くこと。
+
+### このリポジトリに入れないもの
+
+- **プロジェクト固有のスキル** — 特定アプリの画面構成や実装規約に依存するものは、
+  そのリポジトリの `.claude/skills/` に置く。ここは「どのプロジェクトでも使えるスキル」の置き場
+- **他者が作成したスキル** — 再配布になるため入れない
+  （公式マーケットプレースや配布元から直接インストールする）
+
+### 外部記事を参考にした場合
+
+SKILL.md の末尾に「参考記事」表（記事タイトル・URL・反映した内容）を書く。
+記事を追加で反映したらこの表に追記する（`kotlin-refiner` が参考実装）。
+
+## 検証
+
+```bash
+# manifest の検証
+claude plugin validate .                      # マーケットプレース定義
+claude plugin validate plugins/seabat-skills  # プラグイン定義
+
+# スキル本体の検証（validate は manifest しか見ないため必要）
+bash .github/scripts/check-skills.sh
+
+# 手元での動作確認（ローカル clone をマーケットプレースとして登録済みの場合）
+claude plugin details seabat-skills@seabat
+```
+
+## 手元の運用
+
+このリポジトリの clone 自体をマーケットプレースとして登録しているため、
+編集した内容がそのまま手元の Claude Code に反映される。
+
+```bash
+claude plugin marketplace add <このリポジトリのパス>
+claude plugin install seabat-skills@seabat
+```
+
+`~/.claude/skills/` に同じスキルを置くと二重にロードされるので置かない。
