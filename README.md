@@ -12,6 +12,7 @@ Claude Code には**プラグイン**としてインストールできます。
 |---|---|---|
 | `free-disk-space` | Mac の SSD 空き容量を増やす。開発環境（Xcode / iOS シミュレータ / Android SDK / Gradle / Kotlin Native / Rust）が溜めるキャッシュ・ビルド成果物・古い版と、ゴミ箱・ダウンロードフォルダを洗い出し、選んだものだけを削除する | macOS。ゴミ箱を空にする場合は Finder の自動化許可 |
 | `generate-gif` | 動画ファイル（`.mov` / `.mp4` など）を ffmpeg で GIF アニメーションに変換する | `ffmpeg`（`brew install ffmpeg`） |
+| `icon-replacer` | KMP / CMP プロジェクトの Android・iOS アプリアイコン、スプラッシュ、背景色を一括で差し替える。差し替え先はプロジェクトから自動検出し、承認後に上書きする（Android・iOS 単独、React Native・Flutter は対象外） | KMP / CMP プロジェクト、`python3`、Android Studio の Image Asset で生成済みの foreground |
 | `kotlin-refiner` | Kotlin コードを解析し、慣用的な Kotlin のテクニック（17 項目）を適用して改善提案・自動修正を行う | Kotlin プロジェクト |
 | `pr-create` | 現在のブランチから Pull Request を日本語で作成する。ベースブランチの自動検出、未コミット変更のコミット、push までを行う | `git`、認証済みの `gh` CLI |
 
@@ -39,6 +40,7 @@ Claude Code のセッション内からも実行できます。
 /free-disk-space quick      # 既知のキャッシュだけを集計する簡易モード
 /free-disk-space deep       # ホーム全体まで掘り下げる DEEP モード
 /generate-gif               # 変換元の動画を指定して GIF に変換する
+/icon-replacer              # 画像 2 枚と背景色を指定してアプリアイコンを差し替える
 /kotlin-refiner             # 解析対象のファイル・ディレクトリを指定して改善提案を受ける
 /pr-create                  # 現在のブランチから PR を作成する
 ```
