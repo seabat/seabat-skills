@@ -4,7 +4,10 @@
 # KMP / CMP プロジェクトから、アプリアイコン・スプラッシュ・背景色の差し替え候補を検出する。
 # ファイルは一切変更しない（読み取り専用）。
 #
-# 使い方: detect-targets.sh <プロジェクトルート>
+# 使い方: detect-targets.sh <プロジェクトルート> [--old-color #RRGGBB]
+#
+#   --old-color  旧背景色を明示する。省略時は ic_launcher_background.xml の
+#                HEAD 時点の値を使う（Image Asset が作業ツリーを新色で上書きするため）
 #
 # 終了コード:
 #   0 = 検出完了
@@ -13,10 +16,25 @@
 # =============================================================================
 set -euo pipefail
 
-if [ $# -ne 1 ] || [ ! -d "$1" ]; then
-  echo "使い方: $(basename "$0") <プロジェクトルート>" >&2
+usage() {
+  echo "使い方: $(basename "$0") <プロジェクトルート> [--old-color #RRGGBB]" >&2
   exit 1
-fi
+}
+
+[ $# -ge 1 ] && [ -d "$1" ] || usage
+ROOT="$1"
+OLD_COLOR_ARG=""
+shift
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --old-color)
+      [ $# -ge 2 ] || usage
+      OLD_COLOR_ARG="${2#\#}"
+      echo "$OLD_COLOR_ARG" | grep -qE '^[0-9A-Fa-f]{6}$' || { echo "✘ --old-color は #RRGGBB 形式で指定する" >&2; exit 1; }
+      shift 2 ;;
+    *) usage ;;
+  esac
+done
 
 if ! command -v python3 >/dev/null 2>&1; then
   echo "✘ python3 が見つからない" >&2
@@ -24,7 +42,7 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 
 # -I: カレントディレクトリやスクリプト位置のモジュールを読み込まない
-exec python3 -I - "$1" <<'PY'
+exec python3 -I - "$ROOT" "$OLD_COLOR_ARG" <<'PY'
 import hashlib
 import json
 import os
@@ -34,6 +52,17 @@ import sys
 import time
 
 root = os.path.abspath(sys.argv[1])
+old_color_arg = sys.argv[2].upper() if len(sys.argv) > 2 and sys.argv[2] else None
+
+def git(*args):
+    """git コマンドを実行して stdout を返す。git 管理外・失敗時は None"""
+    try:
+        return subprocess.run(["git", "-C", root, *args],
+                              check=True, capture_output=True).stdout.decode()
+    except Exception:
+        return None
+
+in_git = git("rev-parse", "--verify", "HEAD") is not None
 
 # ---------------------------------------------------------------------------
 # 対象ファイルの列挙（git 管理下なら .gitignore を尊重し、build 成果物を除外する）
@@ -67,6 +96,22 @@ def read(rel):
 
 def mtime(rel):
     return time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(os.path.join(root, rel))))
+
+# HEAD から変更・追加されたファイル（Image Asset の実行有無の判定に使う）
+# clone / checkout で更新日時は新しくなるため、更新日時では判定できない
+if in_git:
+    changed = set((git("diff", "--name-only", "--relative", "HEAD") or "").split())
+    changed |= set((git("ls-files", "--others", "--exclude-standard") or "").split())
+else:
+    changed = None
+
+def change_state(rel):
+    if changed is None:
+        return f"更新: {mtime(rel)}"
+    return "HEAD から変更あり" if rel in changed else "HEAD から変更なし"
+
+def head_text(rel):
+    return git("show", f"HEAD:./{rel}") if in_git else None
 
 # ---------------------------------------------------------------------------
 # 1. KMP / CMP 判定
@@ -110,21 +155,36 @@ print()
 # ---------------------------------------------------------------------------
 # 2. 現在の背景色（旧色）の取得
 # ---------------------------------------------------------------------------
-print("== 旧背景色 ==")
-old_hex = None
+# Android Studio の Image Asset は ic_launcher_background.xml を新色で上書きするため、
+# 作業ツリーの値ではなく HEAD 時点の値を旧色とする
+print("== 背景色 ==")
+BG_RE = re.compile(r'<color\s+name="ic_launcher_background">\s*#(?:[0-9A-Fa-f]{2})?([0-9A-Fa-f]{6})\s*<')
+
+def bg_hex(text):
+    m = BG_RE.search(text or "")
+    return m.group(1).upper() if m else None
+
 bg_files = [f for f in files if os.path.basename(f) == "ic_launcher_background.xml"]
-for f in bg_files:
-    m = re.search(r'<color\s+name="ic_launcher_background">\s*#(?:[0-9A-Fa-f]{2})?([0-9A-Fa-f]{6})\s*<', read(f))
-    if m:
-        old_hex = m.group(1).upper()
-        print(f"取得元: {f}")
-        break
+bg_file = next((f for f in bg_files if bg_hex(read(f))), None)
+current_hex = bg_hex(read(bg_file)) if bg_file else None
+head_hex = bg_hex(head_text(bg_file)) if bg_file else None
+
+if bg_file:
+    print(f"取得元: {bg_file}")
+print(f"CURRENT_COLOR: #{current_hex}" if current_hex else "CURRENT_COLOR: 不明")
+
+if old_color_arg:
+    old_hex, source = old_color_arg, "--old-color で指定"
+elif head_hex:
+    old_hex, source = head_hex, "HEAD 時点の ic_launcher_background.xml"
+else:
+    old_hex, source = current_hex, "作業ツリーの ic_launcher_background.xml（git 管理外）"
 
 if old_hex:
     r, g, b = (int(old_hex[i:i + 2], 16) / 255 for i in (0, 2, 4))
-    print(f"OLD_COLOR: #{old_hex}  (r={r:.3f}, g={g:.3f}, b={b:.3f})")
+    print(f"OLD_COLOR: #{old_hex}  (r={r:.3f}, g={g:.3f}, b={b:.3f})  ※{source}")
 else:
-    print("OLD_COLOR: 不明（ic_launcher_background.xml から読み取れない）")
+    print("OLD_COLOR: 不明（ic_launcher_background.xml から読み取れない。--old-color で指定する）")
 print()
 
 # ---------------------------------------------------------------------------
@@ -132,7 +192,7 @@ print()
 # ---------------------------------------------------------------------------
 print("== Android 標準対象 ==")
 for f in bg_files:
-    print(f"[launcher-bg] {f}")
+    print(f"[launcher-bg] {f}  ({change_state(f)})")
 for f in files:
     if not f.endswith(".xml") or "/res/values" not in f:
         continue
@@ -141,9 +201,19 @@ for f in files:
             print(f"[splash-bg]   {f}:{i}: {line.strip()}")
 fg = sorted(f for f in files if re.search(r"/mipmap-[a-z]+dpi(-v\d+)?/ic_launcher_foreground\.(png|webp)$", f))
 for f in fg:
-    print(f"[foreground]  {f}  (更新: {mtime(f)})")
+    print(f"[foreground]  {f}  ({change_state(f)})")
 if not fg:
     print("[foreground]  見つからない（Android Studio の Image Asset で生成が必要）")
+
+# Image Asset の実行状況（foreground が全 density で HEAD から変わっていれば実行済みとみなす）
+if changed is None:
+    print("IMAGE_ASSET: 不明（git 管理外のため判定できない）")
+elif fg and all(f in changed for f in fg):
+    print("IMAGE_ASSET: 実行済み（全 density の foreground が HEAD から変更あり）")
+elif any(f in changed for f in fg):
+    print("IMAGE_ASSET: 一部のみ（変更のない density がある）")
+else:
+    print("IMAGE_ASSET: 未実行（foreground が HEAD から変更なし）")
 for f in files:
     if os.path.basename(f) == "ic_launcher-playstore.png":
         print(f"[playstore]   {f}  → content_image")

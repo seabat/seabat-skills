@@ -1,13 +1,14 @@
 ---
 name: icon-replacer
-description: KMP / CMP プロジェクトの Android / iOS アプリアイコン・スプラッシュ・背景色を一括で差し替える。content_image・transparent_image・bg_color を受け取り、差し替え先はプロジェクトから自動検出して承認後に上書きする。開発者が明示的に `/icon-replacer` で実行する。Android・iOS 単独や React Native・Flutter は対象外。
+description: KMP / CMP プロジェクトの Android / iOS アプリアイコン・スプラッシュ・背景色を一括で差し替える。content_image・transparent_image・bg_color を受け取り、差し替え先はプロジェクトから自動検出して承認後に上書きする。Android・iOS 単独や React Native・Flutter は対象外。
+disable-model-invocation: true
 ---
 
 # アイコン差し替えスキル
 
 KMP（Kotlin Multiplatform）/ CMP（Compose Multiplatform）プロジェクトの Android・iOS アプリアイコン、スプラッシュスクリーン、および関連する背景色を一括で差し替える。すべての出力は日本語で行う。
 
-> **このスキルは開発者が明示的に実行する**もの（`/icon-replacer`）。3つの入力パラメータと Android Studio での事前生成が必要なため、Claude が実装中に自動起動する類の作業ではない。
+> **このスキルは開発者が明示的に実行する**もの（`/icon-replacer`）。3つの入力パラメータと Android Studio での事前生成が必要なため、Claude が実装中に自動起動する類の作業ではない（frontmatter の `disable-model-invocation: true` で自動起動を止めている）。
 
 ## サポート範囲
 
@@ -19,7 +20,7 @@ KMP（Kotlin Multiplatform）/ CMP（Compose Multiplatform）プロジェクト�
 | iOS 単独プロジェクト | ❌ |
 | React Native・Flutter など KMP / CMP 以外のマルチプラットフォーム | ❌ |
 
-サポート対象外のプロジェクトでは、ステップ 1 の判定で中断する。対象外のプロジェクトに合わせて手順を読み替えてはならない。
+サポート対象外のプロジェクトでは、ステップ 1 の判定で中断する。手順を読み替えて続行しないこと。Flutter や React Native、単独プロジェクトはアイコンの生成方法やスプラッシュの仕組み、ファイル構成がこの手順の前提と異なる。似た名前のファイルを上書きすると、表示が崩れたりビルドが通らなくなったりする。
 
 **対象は差し替えだけ**: 画像と背景色を差し替える作業に限る。次のような**初回セットアップは完了している**前提で動作する。
 
@@ -74,18 +75,27 @@ bg_color: #FBF2E9
 プロジェクトルート（通常は `git rev-parse --show-toplevel`）を引数に、同梱スクリプトを実行する。スクリプトは読み取りのみで、ファイルは変更しない。
 
 ```bash
-bash "${CLAUDE_SKILL_DIR}/scripts/detect-targets.sh" <プロジェクトルート>
+bash "${CLAUDE_SKILL_DIR}/scripts/detect-targets.sh" <プロジェクトルート> [--old-color '#RRGGBB']
 ```
 
 - **終了コード 2（`RESULT: UNSUPPORTED`）**: KMP / CMP プロジェクトではない。理由を表示して**中断する**
 - **終了コード 0**: 以下の出力をもとにステップ 2 へ進む
 
+**旧背景色の決まり方**: Image Asset は `ic_launcher_background.xml` を新しい色で上書きするため、作業ツリーの値は旧色として使えない。スクリプトは HEAD 時点の値を `OLD_COLOR` とし、作業ツリーの値を `CURRENT_COLOR` として別に出す。
+
+`OLD_COLOR` が `bg_color` と同じなら、Image Asset の結果がすでにコミットされていて、旧色を特定できていない。この状態で進めると、旧色の使用箇所を 1 件も検出できない。次のどちらかの方法で旧色を決め、`--old-color` を付けて再実行する。
+
+- ユーザーに尋ねる
+- `[splash-bg]` / `[launch-bg]` に残っている色を候補として示し、ユーザーに確認する
+
 | タグ | 意味 | 使う値 |
 |---|---|---|
-| `OLD_COLOR` | 現在の背景色（`ic_launcher_background.xml` から取得） | ― |
+| `OLD_COLOR` | 旧背景色（HEAD 時点の `ic_launcher_background.xml`、または `--old-color`）。`[color]` の検索に使う | ― |
+| `CURRENT_COLOR` | 作業ツリーの `ic_launcher_background.xml` の色 | ― |
+| `IMAGE_ASSET` | Image Asset の実行状況（foreground が HEAD から変わっているか） | ― |
 | `[launcher-bg]` | Android のランチャーアイコン背景色の XML | `bg_color` |
 | `[splash-bg]` | Android SplashScreen の `windowSplashScreenBackground` | `bg_color` |
-| `[foreground]` | Image Asset の生成物（このスキルでは変更しない） | ― |
+| `[foreground]` | Image Asset の生成物（このスキルでは変更しない）と HEAD からの変更有無 | ― |
 | `[playstore]` | `ic_launcher-playstore.png`（存在する場合のみ） | `content_image` |
 | `[appicon]` | iOS の `AppIcon.appiconset` 内画像。appearance なし → `content_image`、dark / tinted → `transparent_image` | 表示された役割 |
 | `[launch-bg]` | iOS の `LaunchScreen.storyboard` 背景色 | `bg_color` |
@@ -99,14 +109,16 @@ bash "${CLAUDE_SKILL_DIR}/scripts/detect-targets.sh" <プロジェクトルー�
 > Android Studio の Image Asset で `ic_launcher_foreground.png` の生成は完了していますか？
 > （Icon type: Launcher Icons(Adaptive and Legacy)、Foreground: 背景透過画像、Background: bg_color、Legacy Icon: No、Round Icon: No、PNG形式）
 
-確認後、ステップ 1 の `[foreground]` を再検出して検証する（スクリプトを再実行してよい）。
+確認後にスクリプトを再実行し、`IMAGE_ASSET` を確認する。更新日時は clone や checkout でも新しくなり、生成したかどうかの判断材料にならないため、HEAD からの変更有無で判定している。
 
-- 全 density（mdpi / hdpi / xhdpi / xxhdpi / xxxhdpi）のファイルが存在し、更新日時が最近であること
-- 欠損・古い日時があれば中断してユーザーに再確認
+- **`実行済み`**: 次へ進む
+- **`未実行` / `一部のみ`**: 生成が終わっていないか、出力先（Res Directory）が違う可能性がある。中断してユーザーに再確認する。ただし Image Asset の結果をコミット済みの場合も `未実行` になるので、その旨をユーザーに確かめる
+- **`不明`**（git 管理外）: `[foreground]` に表示される更新日時を参考にして、ユーザーに確認する
+- **`CURRENT_COLOR`**: `bg_color` と違う場合は、Image Asset の Background に別の色を指定した可能性があるので、ユーザーに伝える（`[launcher-bg]` はステップ 6 で `bg_color` に書き換える）
 
 ### ステップ 3: 差し替え計画の提示と承認
 
-検出結果を **差し替え計画** の表にまとめ、ユーザーの承認を得てから変更する。承認前にファイルを変更してはならない。
+検出結果を **差し替え計画** の表にまとめ、ユーザーの承認を得てから変更する。旧アイコンや旧色と値が一致するかどうかで推測した検出なので、テーマ色のように無関係な箇所も混ざる。画像は上書きすると元に戻しにくいため、承認の前にファイルを変更しない。
 
 1. **アイコン・スプラッシュ系**（`[launcher-bg]` `[splash-bg]` `[playstore]` `[appicon]` `[launch-bg]` `[same-image]` と、それらに該当する `[color]`）は**差し替え対象**として提示する
 2. それ以外の `[color]` / `[colorset]`（アプリのテーマ色定義、画面の背景色など）は**既定で変更しない**。旧背景色とたまたま同じ値なだけの可能性があるため、「変更しない（候補）」として列挙し、ユーザーが明示的に選んだものだけ対象に加える
@@ -150,9 +162,9 @@ print(f'red={r:.17f}'); print(f'green={g:.17f}'); print(f'blue={b:.17f}')  # sto
 
 ### ステップ 7: 検証
 
-スクリプトを再実行し、以下を確認する。
+スクリプトを再実行し、以下を確認する（ステップ 1 で `--old-color` を使った場合は同じ指定で再実行する）。
 
-- `OLD_COLOR` が `bg_color` になっている
+- `CURRENT_COLOR` が `bg_color` になっている（`OLD_COLOR` は HEAD 時点の値なので、コミットするまで変わらない）
 - 差し替えた画像のハッシュが入力画像と一致する（`shasum` で比較）
 - 計画で「対象」とした箇所に旧背景色が残っていない（「候補」として残したものは除く）
 
