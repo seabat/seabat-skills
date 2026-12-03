@@ -10,6 +10,7 @@ Claude Code には**プラグイン**としてインストールできます。
 
 | スキル | 内容 | 前提 |
 |---|---|---|
+| `feature-branch` | Git Flow の feature ブランチを作る。要件から `feature/<動詞始まりの kebab-case>` の名前を作り、`develop` を fast-forward で最新にしてから切る。`feature/*` 上や同名ブランチがある場合はそれを使う（hotfix・release は扱わない） | `git`、Git Flow の開発ブランチ（`develop`。`git flow init` 済みならその設定に従う） |
 | `free-disk-space` | Mac の SSD 空き容量を増やす。開発環境（Xcode / iOS シミュレータ / Android SDK / Gradle / Kotlin Native / Rust）が溜めるキャッシュ・ビルド成果物・古い版と、ゴミ箱・ダウンロードフォルダを洗い出し、選んだものだけを削除する | macOS。ゴミ箱を空にする場合は Finder の自動化許可 |
 | `generate-gif` | 動画ファイル（`.mov` / `.mp4` など）を ffmpeg で GIF アニメーションに変換する | `ffmpeg`（`brew install ffmpeg`） |
 | `icon-replacer` | KMP / CMP プロジェクトの Android・iOS アプリアイコン、スプラッシュ、背景色を一括で差し替える。差し替え先はプロジェクトから自動検出し、承認後に上書きする（Android・iOS 単独、React Native・Flutter は対象外） | KMP / CMP プロジェクト、`python3`、Android Studio の Image Asset で生成済みの foreground |
@@ -37,6 +38,7 @@ Claude Code のセッション内からも実行できます。
 スキル名をスラッシュコマンドとして呼び出すか、依頼の内容から自動で起動します。
 
 ```
+/feature-branch             # 要件を伝えて develop から feature ブランチを作る
 /free-disk-space quick      # 既知のキャッシュだけを集計する簡易モード
 /free-disk-space deep       # ホーム全体まで掘り下げる DEEP モード
 /generate-gif               # 変換元の動画を指定して GIF に変換する
@@ -45,7 +47,7 @@ Claude Code のセッション内からも実行できます。
 /pr-create                  # 現在のブランチから PR を作成する
 ```
 
-「ディスク容量を空けて」「この画面収録を gif にして」「PR を作成して」のような依頼でも起動します。
+「この要件で feature ブランチを作って」「ディスク容量を空けて」「この画面収録を gif にして」「PR を作成して」のような依頼でも起動します。
 
 ### free-disk-space の補足
 
