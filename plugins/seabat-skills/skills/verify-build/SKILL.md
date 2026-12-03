@@ -22,7 +22,10 @@ allowed-tools: Bash, Read, Grep
 ## ステップ1: 実行するコマンドを決める
 
 1. プロファイルの「コマンド」節の表を読む
-2. 「実行条件」列を差分（`git diff --name-only HEAD` と untracked、または `--base` との差分）で評価する
+2. 「実行条件」列（「差分に〜がある場合」等）を差分で評価する。`--base` 指定時は、ブランチの差分
+   （`git diff --name-only <base>...HEAD`）と未 commit の変更（`git diff --name-only HEAD` と untracked）の**両方**で判定する。
+   ローカルに `<base>` のブランチがなければ `origin/<base>` を使う。
+   指定がなければ未 commit の変更だけで判定する
 3. 同じ節の注意書き（使ってはいけないコマンド、並列実行の禁止など）に従う
 4. 同じツールのコマンドは、可能ならまとめて1回で実行する（起動コストの削減）
 

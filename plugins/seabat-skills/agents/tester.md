@@ -26,7 +26,7 @@ model: sonnet
 
 | 指定 | 体数 | 何をするか |
 |---|---|---|
-| `unit` | 1体 | **単体テスト**: `seabat-skills:project-context` で関連ルールを把握 → `seabat-skills:write-unit-tests` でテストを追加・更新 → `seabat-skills:verify-build full` で lint・全単体テスト・ビルドを検証。テストコードの誤りは直して再実行し、プロダクションコードの誤りは差し戻す |
+| `unit` | 1体 | **単体テスト**: `seabat-skills:project-context` で関連ルールを把握 → `seabat-skills:write-unit-tests` でテストを追加・更新 → `seabat-skills:verify-build full --base <起点>` で lint・全単体テスト・ビルドを検証（実行条件の判定にブランチの差分を含めるため）。テストコードの誤りは直して再実行し、プロダクションコードの誤りは差し戻す |
 | `acceptance create` | 1体 | **受け入れテスト（ケース作成）**: `seabat-skills:acceptance-test create` で受け入れ条件から `AT-n` を作り、設計書（作業メモなら返答）に書く |
 | `acceptance run <platform>` | プラットフォームごとに並列 | **受け入れテスト（実行）**: `seabat-skills:acceptance-test run <platform>` で端末で実行し、設計書の自分の列に結果を記録する |
 | `regression select` | 1体 | **リグレッションテスト（対象選定）**: プロファイルの「リグレッション」スキルを選定モードで呼び、棚卸し（定着させる受け入れテストケースの追加を含む）とプラットフォームごとの対象 No. の選定を行う |

@@ -29,7 +29,7 @@ allowed-tools: Read, Glob, Bash
 | 引数 | 意味 |
 |---|---|
 | `--staged` | `git diff --cached` のみを対象にし、最終行に判定マーカーを出力する（pre-commit フック用） |
-| `--base <branch>` | 未 commit の変更がない場合の比較基準ブランチ（例 `develop`） |
+| `--base <branch>` | ブランチで commit 済みの差分（`<branch>...HEAD`）と未 commit の変更の両方を対象にする比較基準ブランチ（例 `develop`） |
 
 ---
 
@@ -38,15 +38,18 @@ allowed-tools: Read, Glob, Bash
 **`--staged` 指定時**は `git diff --cached` のみを無条件に対象にする（commit される内容だけを見るため。
 未ステージの変更まで見ると誤ってブロックしうる）。
 
+**`--base` 指定時**は、`git diff <base>...HEAD`（ブランチで commit 済みの変更）と、未 commit の変更
+（`git diff HEAD` と untracked）の**両方**を対象にする（片方だけだと、commit 済みか未 commit のどちらかを見落とす）。
+ローカルに `<base>` のブランチがなければ `origin/<base>` を使う（使った基準は報告に明記する）。
+
 **それ以外**は `git status --porcelain` を確認する。
 
 - 出力があれば（未 commit の変更がある）→ `git diff HEAD`
-- 出力がなければ → `git diff <基準>...HEAD`。基準は `--base` 指定があればそれ、なければ
-  プロファイルの開発ブランチ（Git Flow の feature ブランチの起点）。
+- 出力がなければ → `git diff <基準>...HEAD`。基準はプロファイルの開発ブランチ（Git Flow の feature ブランチの起点）。
   ローカルになければ `origin/<開発ブランチ>` を使う。使った基準は報告に明記する
 
-> 新規追加ファイル（untracked）は `git diff` に出ないため、`git status --porcelain` の `??` 行から
-> 別途対象に含め、内容を Read で確認する。
+> `--staged` 以外の場合、新規追加ファイル（untracked）は `git diff` に出ないため、`git status --porcelain` の
+> `??` 行から別途対象に含め、内容を Read で確認する（`--staged` では commit される内容だけを見るため含めない）。
 
 ---
 
