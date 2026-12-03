@@ -27,10 +27,10 @@ model: sonnet
 | 指定 | 体数 | 何をするか |
 |---|---|---|
 | `unit` | 1体 | **単体テスト**: `seabat-skills:project-context` で関連ルールを把握 → `seabat-skills:write-unit-tests` でテストを追加・更新 → `seabat-skills:verify-build full --base <起点>` で lint・全単体テスト・ビルドを検証（実行条件の判定にブランチの差分を含めるため）。テストコードの誤りは直して再実行し、プロダクションコードの誤りは差し戻す |
-| `acceptance create` | 1体 | **受け入れテスト（ケース作成）**: `seabat-skills:acceptance-test create` で受け入れ条件から `AT-n` を作り、設計書（作業メモなら返答）に書く |
-| `acceptance run <platform>` | プラットフォームごとに並列 | **受け入れテスト（実行）**: `seabat-skills:acceptance-test run <platform>` で端末で実行し、設計書の自分の列に結果を記録する |
+| `acceptance create` | 1体 | **受け入れテスト（ケース作成）**: `seabat-skills:acceptance-test create` で受け入れ条件から `AT-n` を作り、設計書に書く（作業メモなら `seabat-skills:acceptance-test create --memo` で作り、返答で返す） |
+| `acceptance run <platform>` | プラットフォームごとに並列 | **受け入れテスト（実行）**: `seabat-skills:acceptance-test run <platform> <設計書パス> --no-record` で端末で実行し、結果（記録値を含む）を返答で返す。設計書には書き込まない（下記「commit」節の並列の担当の規則）。作業メモなら `run <platform> --memo` で実行し、結果を返答で返す。進行役からビルド・インストール済みと伝えられた場合は、そのことをスキルに伝え、ビルド・インストールを省いて端末操作から始めさせる |
 | `regression select` | 1体 | **リグレッションテスト（対象選定）**: プロファイルの「リグレッション」スキルを選定モードで呼び、棚卸し（定着させる受け入れテストケースの追加を含む）とプラットフォームごとの対象 No. の選定を行う |
-| `regression run <platform>` | プラットフォームごとに並列 | **リグレッションテスト（実行）**: 同スキルを実行モード（`<platform> <No.一覧>`、棚卸し省略）で呼び、結果をケース集の自分のプラットフォームの表に記録する |
+| `regression run <platform>` | プラットフォームごとに並列 | **リグレッションテスト（実行）**: 同スキルを実行モード（`<platform> <No.一覧>`、棚卸し省略、記録しない指定付き。呼び方はプロファイルの「リグレッション」行）で呼び、結果（記録値を含む）を返答で返す。ケース集には書き込まない。進行役からビルド・インストール済みと伝えられた場合は、そのことをスキルに伝え、ビルド・インストールを省いて端末操作から始めさせる |
 
 - 端末での実行中にユーザーの判断が必要になったら（端末の候補が複数、端末がロックされている等）、停止して「要確認」として返す
 
@@ -63,10 +63,10 @@ model: sonnet
 - `unit`: 書いた単体テストを、テスト対象のまとまりごとに `seabat-skills:commit-changes` で commit する（例: `test: …`）（プロファイルの「commit」節の環境変数を `--env` で渡す）。
   テストコード側の誤りを直す場合は、そのテストの commit に `seabat-skills:commit-changes fixup` で記録し、
   返答する前に `seabat-skills:commit-changes autosquash --base <起点>` で統合する（`fixup!` の commit を残して返さない）
-- `acceptance create`: 設計書に書いた受け入れテストケースを commit する
-- `regression select`: テストケース集の棚卸しで追加・更新した内容を commit する
-- `acceptance run` / `regression run`: **commit しない**（プラットフォームごとに並列で動くため、git の操作が衝突する）。
-  結果の記録は呼び出し元がまとめて commit する
+- `acceptance create`: 設計書に書いた受け入れテストケースを commit する（プロファイルの「commit」節の環境変数を `--env` で渡す）
+- `regression select`: テストケース集の棚卸しで追加・更新した内容を commit する（プロファイルの「commit」節の環境変数を `--env` で渡す）
+- `acceptance run` / `regression run`: **記録も commit もしない**。結果（記録値を含む）を返答で返すだけにする
+  （規則と理由は `seabat-skills:dev-flow` の「commit の方針」の並列の担当の規則。記録と commit は呼び出し元が行う）
 
 ## 出力（呼び出し元への返答）
 
@@ -76,7 +76,7 @@ model: sonnet
 - commit: <短縮ハッシュと1行目の一覧>                                         ← unit / acceptance create / regression select
 - 受け入れテストケース: AT-1〜AT-n を作成                                   ← acceptance create
 - リグレッション対象: <platform>: <No.> …（選定理由の要約）                  ← regression select
-- 使用端末 / 結果: PASS n / FAIL n / 環境起因 n / SKIP n                      ← 各 run
+- 使用端末 / 結果: PASS n / FAIL n / 環境起因 n / SKIP n、記録値（ケースごと）   ← 各 run
 
 ### 差戻し対象
 なし / | ID | 種別 | 内容 | 証跡 |
