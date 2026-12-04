@@ -12,7 +12,7 @@ allowed-tools: Bash, Read
 |---|---|
 | なし（既定） | 新しい commit を作る |
 | `fixup <原因の commit>` | 修正を、原因になった commit への fixup commit として記録する |
-| `autosquash --base <起点ブランチ>` | 記録した fixup commit を、それぞれの原因の commit に統合する |
+| `autosquash --base <起点>` | 記録した fixup commit を、それぞれの原因の commit に統合する。`<起点>` には起点ブランチ名（例: `develop`）を渡す（統合の基準にする分岐点はスキル内で求める） |
 | `--env <KEY=VALUE>` | `git commit` に付ける環境変数（複数可）。pre-commit フックの動作を切り替えたい呼び出し元が指定する |
 
 ## 入力
@@ -104,11 +104,16 @@ git branch -r --contains <原因の commit>    # 出力があれば push 済み
 
 ```bash
 git status --porcelain                                  # 未 commit の変更が残っていないこと
-git rebase --autosquash <起点>                         # Git 2.44 以降は -i なしで動く
-git log --oneline <起点>..HEAD                          # fixup! の commit が残っていないこと
+base=$(git merge-base "<起点>" HEAD)                    # 起点ブランチとの分岐点
+git rebase --autosquash "$base"                         # Git 2.44 以降は -i なしで動く
+git log --oneline "$base"..HEAD                         # fixup! の commit が残っていないこと
 ```
 
-- Git 2.44 より古い場合は `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <起点>` を使う（エディタを開かずに進める）
+- 統合の基準には、渡された起点ブランチそのものではなく分岐点（`base`）を使う
+  （起点ブランチ（develop 等）が分岐後に進んでいると、ブランチ名を基準にした場合はブランチ全体がその先端に載り直るため）。
+  呼び出し側はブランチ名を渡すだけでよい
+- ローカルに `<起点>` のブランチがなければ `origin/<起点>` で分岐点を求める
+- Git 2.44 より古い場合は `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash "$base"` を使う（エディタを開かずに進める）
 - 衝突した場合は `git rebase --abort` で元に戻し、状況を返す（自分で衝突を解消して進めない）
 - 統合した結果（書き換わった commit の一覧）を報告する
 
