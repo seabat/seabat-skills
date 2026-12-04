@@ -10,14 +10,14 @@ Claude Code には**プラグイン**としてインストールする（marketp
 - `.claude-plugin/marketplace.json` — マーケットプレース定義（`source: "./plugins/seabat-skills"`）
 - `plugins/seabat-skills/.claude-plugin/plugin.json` — プラグイン定義（name / description / version / author）
 - `plugins/seabat-skills/skills/<skill-name>/SKILL.md` — スキル本体
-- `plugins/seabat-skills/agents/` — サブエージェント（将来追加する場合はここ。`skills/` と同列に置く）
+- `plugins/seabat-skills/agents/<agent-name>.md` — サブエージェント（`skills/` と同列に置く）
 
 ## スキル追加・修正の手順
 
-1. `plugins/seabat-skills/skills/<skill-name>/SKILL.md` を作る
+1. `plugins/seabat-skills/skills/<skill-name>/SKILL.md` を作る（エージェントは `plugins/seabat-skills/agents/<agent-name>.md`）
 2. `claude plugin validate plugins/seabat-skills` で manifest を検証する
 3. `bash .github/scripts/check-skills.sh` でスキル本体を検証する
-4. `claude plugin details seabat-skills@seabat` でスキルが列挙されるか確認する
+4. `claude plugin details seabat-skills@seabat` でスキル・エージェントが列挙されるか確認する
 5. 実際に `/<skill-name>` で呼び出して動作確認する
 6. `plugin.json` の `version` を上げる（main 追従運用なのでタグは打たない）
 
@@ -31,6 +31,23 @@ Claude Code には**プラグイン**としてインストールする（marketp
 - `description` は起動条件（どんな依頼で発動するか）を含めて書く
 - `description` は**毎セッションのコンテキストに常駐する**（always-on トークン）。
   必要な起動条件は落とさず、冗長な説明は避ける
+
+### サブエージェント（`agents/`）の frontmatter
+
+- プラグインのエージェントでは、`permissionMode`・`hooks`・`mcpServers`・`initialPrompt` は**無視される**
+  （セキュリティのため。公式ドキュメント「Plugin components」）。使わないこと。
+  使えるのは `name`・`description`・`model`・`effort`・`maxTurns`・`tools`・`disallowedTools`・`skills`・
+  `memory`・`background`・`isolation`（`"worktree"` のみ）・`color` など
+- 名前は `seabat-skills:<name>` になる。`<name>` は frontmatter の `name`、なければファイル名。
+  `name` はファイル名と一致させる
+- frontmatter が解析できないと全フィールドが無視される（`description` も既定の文言になる）。
+  `claude plugin validate plugins/seabat-skills` で検出できる
+- `tools` に MCP ツールを書く場合、その名前は利用者の MCP サーバー登録名に依存する（README に前提を書く）
+
+### プラグイン内の相互参照
+
+- スキル・エージェントから他のスキル・エージェントを呼ぶ指示は、**`seabat-skills:<name>` の名前空間付き**で書く。
+  名前空間なしの名前は、利用者のプロジェクトや他のプラグインに同名のものがあると別物に解決される
 
 ### 同梱スクリプトの参照
 
