@@ -11,7 +11,8 @@ Claude Code には**プラグイン**としてインストールできます。
 | スキル | 内容 | 前提 |
 |---|---|---|
 | `acceptance-test` | 設計書の受け入れ条件から受け入れテストケースを作り（create）、端末・実行環境でプロジェクトの操作スキルを使って実行・記録する（run） | dev-flow のプロファイル |
-| `commit-changes` | 変更をまとまりごとの小さな commit にする。メッセージ形式はプロジェクトの規約か直近の git log に合わせる。修正を原因の commit に統合する fixup / autosquash、pre-commit フックによる中止（自動整形・FAIL）にも対応する | `git`（autosquash の非対話実行は Git 2.44 以降） |
+| `app-version-increment` | KMP / CMP プロジェクトの Android（versionName / versionCode）と iOS（MARKETING_VERSION / CURRENT_PROJECT_VERSION）のアプリバージョンを同じ値に更新し、対象ファイルだけを commit する。対象はプロジェクトから自動検出する（変数参照で書かれたバージョンは対象外）。バージョン更新の依頼や、リリース準備などの他のスキルから起動する | KMP / CMP プロジェクト、`git`、`python3` |
+| `commit-changes` | 変更をまとまりごとの小さな commit にする。メッセージの形式は commit ルール（CLAUDE.md・CONTRIBUTING.md・`.claude/rules/` 等）を優先し、なければ直近の git log に合わせる。修正を原因の commit に統合する fixup / autosquash、pre-commit フックによる中止（自動整形・FAIL）にも対応する | `git`（autosquash の非対話実行は Git 2.44 以降） |
 | `design-doc` | 受け入れ条件（AC-n）中心の設計書、または小さな修正向けの作業メモを決まった形式で作る | dev-flow のプロファイル |
 | `dev-flow` | 要件から、設計・実装・レビュー・テストを開発エージェントに任せて進める進行役（承認は設計後と結果確認の2回）。明示的に `/seabat-skills:dev-flow` で起動する | dev-flow のプロファイル（下記） |
 | `feature-branch` | Git Flow の feature ブランチを作る。要件から `feature/<動詞始まりの kebab-case>` の名前を作り、`develop` を fast-forward で最新にしてから切る。`develop` に未マージの `feature/*` 上や同名ブランチがある場合はそれを使う（マージ済みなら使わない。hotfix・release は扱わない） | `git`、Git Flow の開発ブランチ（`develop`。`git flow init` 済みならその設定に従う） |
@@ -68,6 +69,7 @@ Claude Code のセッション内からも実行できます。
 /icon-replacer              # 画像 2 枚と背景色を指定してアプリアイコンを差し替える
 /kotlin-refiner             # 解析対象のファイル・ディレクトリを指定して改善提案を受ける
 /pr-create                  # 現在のブランチから PR を作成する
+/app-version-increment 1.5.0    # Android と iOS のアプリバージョンを 1.5.0 に更新して commit する
 ```
 
 ### dev-flow の前提
