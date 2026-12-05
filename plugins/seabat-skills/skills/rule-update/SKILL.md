@@ -73,7 +73,7 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
    再実行し、今回の実装差分が更新後のルールにも適合することを確認する。FAIL が出たら、反映を止めて
    状況を返す（実装を直すか、ルール案を見直すかはユーザーが決める）
 4. プロファイルの「README 更新」スキルの実行条件に当たる場合は、そのスキルを実行する
-5. `seabat-skills:commit-changes` スキルで、実装とは**別の commit** にする（例: `docs: <要約>`）
+5. `seabat-skills:commit-changes` スキルで、実装とは**別の commit** にする（目的: ルール・スキル更新の反映）
 
 ### 出力
 

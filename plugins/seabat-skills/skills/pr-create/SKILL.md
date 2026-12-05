@@ -1,7 +1,7 @@
 ---
 name: pr-create
 description: 現在のブランチから Pull Request を日本語で作成する。ベースブランチは分岐元を自動検出しユーザーに確認し、未コミットの変更があればコミットしてから push して gh pr create を実行する。「PR を作成して」「プルリクを作って」「プルリクエストを出して」「PR 出して」「push して PR 作成して」のような依頼で起動する。
-allowed-tools: Bash
+allowed-tools: Bash, Skill
 ---
 
 # Pull Request 作成タスク
@@ -25,7 +25,7 @@ upstream が取得できない場合は `main` をデフォルトとする。
 
 ```
 未コミットの変更が残っています。コミットしますか？
--「はい」の場合: コミットメッセージを確認してから `git add` / `git commit` を実行する
+-「はい」の場合: commit する対象のファイル一覧と、予定する commit の目的（まとまりごと）を示してユーザーに確認し、了承を得てから `seabat-skills:commit-changes` で commit する（メッセージの形式は同スキルが決める）
 - 「いいえ」の場合: そのままステップ 3 に進む
 ```
 

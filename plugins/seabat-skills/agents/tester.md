@@ -60,7 +60,7 @@ model: sonnet
 
 ## commit
 
-- `unit`: 書いた単体テストを、テスト対象のまとまりごとに `seabat-skills:commit-changes` で commit する（例: `test: …`）（プロファイルの「commit」節の環境変数を `--env` で渡す）。
+- `unit`: 書いた単体テストを、テスト対象のまとまりごとに `seabat-skills:commit-changes` で commit する（目的: 単体テストの追加）（プロファイルの「commit」節の環境変数を `--env` で渡す）。
   テストコード側の誤りを直す場合は、そのテストの commit に `seabat-skills:commit-changes fixup` で記録し、
   返答する前に `seabat-skills:commit-changes autosquash --base <起点>` で統合する（`fixup!` の commit を残して返さない）
 - `acceptance create`: 設計書に書いた受け入れテストケースを commit する（プロファイルの「commit」節の環境変数を `--env` で渡す）

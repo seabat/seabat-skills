@@ -85,6 +85,8 @@ seabat-skills プラグインの dev-flow 一式のプロファイルのテン�
 
 - commit は `seabat-skills:commit-changes` で作る。このスキルは本ファイルを読まないため、
   /dev-flow とエージェントは上の環境変数を `--env <変数>=<値>` として渡す
+- メッセージの形式は本ファイルには書かない。プロジェクトの commit ルール（CLAUDE.md・CONTRIBUTING.md・`.claude/rules/` 等。
+  なければリポジトリの前例）から `seabat-skills:commit-changes` が決める
 
 ## レビュー
 
