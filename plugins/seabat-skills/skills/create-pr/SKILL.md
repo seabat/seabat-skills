@@ -1,5 +1,5 @@
 ---
-name: pr-create
+name: create-pr
 description: 現在のブランチから Pull Request を日本語で作成する。ベースブランチは分岐元を自動検出しユーザーに確認し、未コミットの変更があればコミットしてから push して gh pr create を実行する。「PR を作成して」「プルリクを作って」「プルリクエストを出して」「PR 出して」「push して PR 作成して」のような依頼で起動する。
 allowed-tools: Bash, Skill
 ---

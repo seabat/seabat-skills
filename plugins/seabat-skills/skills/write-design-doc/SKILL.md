@@ -1,6 +1,6 @@
 ---
-name: design-doc
-description: 機能開発の設計書（通常モード）または作業メモ（軽量モード）を、受け入れ条件（AC-n）中心の決まった形式で作成・更新する。/dev-flow の設計工程、feature-designer エージェント、小さな修正の作業メモ作成で使う。「設計書を書いて」「設計ドキュメントを作って」のような依頼でも起動する。
+name: write-design-doc
+description: 機能開発の設計書（通常モード）または作業メモ（軽量モード）を、受け入れ条件（AC-n）中心の決まった形式で作成・更新する。/feature-workflow の設計工程、feature-designer エージェント、小さな修正の作業メモ作成で使う。「設計書を書いて」「設計ドキュメントを作って」のような依頼でも起動する。
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash
 ---
 
@@ -12,11 +12,11 @@ allowed-tools: Read, Glob, Grep, Write, Edit, Bash
 ## 入力
 
 - 要件（ユーザーの依頼文）
-- 起点ブランチ名（`seabat-skills:feature-branch` の推定結果）
-- `seabat-skills:project-context` の結果（関連ルール・スキル）
+- 起点ブランチ名（`seabat-skills:create-feature-branch` の推定結果）
+- `seabat-skills:gather-project-context` の結果（関連ルール・スキル）
 - モード: `設計書`（既定）/ `作業メモ`
 
-プロジェクト固有の値（設計書の置き場所・ファイル名規則・言語）は、プロジェクトの `.claude/dev-flow.md`
+プロジェクト固有の値（設計書の置き場所・ファイル名規則・言語）は、プロジェクトの `.claude/feature-workflow.md`
 （以下プロファイル）の「設計書」「基本」節から読む。
 
 ---
@@ -26,7 +26,7 @@ allowed-tools: Read, Glob, Grep, Write, Edit, Bash
 ### ファイル名
 
 プロファイルの「設計書」節の規則に従う（例: `<置き場所>/<機能名>.md`）。
-機能名は `seabat-skills:feature-branch` の推定結果を使う（英小文字・数字・ハイフンの kebab-case）。既存ファイルがあれば上書きせず更新する。
+機能名は `seabat-skills:create-feature-branch` の推定結果を使う（英小文字・数字・ハイフンの kebab-case）。既存ファイルがあれば上書きせず更新する。
 
 ### テンプレート
 
@@ -57,7 +57,7 @@ allowed-tools: Read, Glob, Grep, Write, Edit, Bash
 | 6. 適用するルール | 判断ごとに根拠を書く。ルールに従う場合は**ルール名**、ルールにない判断は「一般知識: …」と明記する |
 | 7. 影響範囲・デグレ懸念 | 変更が波及しうる既存機能・画面。リグレッションテストのケース選定の参考になる |
 | 8. 未決事項 | 推測で埋めずに列挙し、選択肢と推奨案を添える（承認時にユーザーが決める） |
-| 9. ルール・スキル更新の提案 | 設計で新しい規約を決めた場合など。`seabat-skills:rule-update` スキルの提案形式で書く。なければ「なし」 |
+| 9. ルール・スキル更新の提案 | 設計で新しい規約を決めた場合など。`seabat-skills:update-rules` スキルの提案形式で書く。なければ「なし」 |
 | 10. 受け入れテスト | 設計時は「未実施」の空表のみ置く。テスト担当が追記する |
 
 ### 受け入れ条件の書式

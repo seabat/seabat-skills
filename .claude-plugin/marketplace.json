@@ -11,7 +11,7 @@
     {
       "name": "seabat-skills",
       "source": "./plugins/seabat-skills",
-      "description": "ディスク容量の整理・GIF 変換・Kotlin コード改善・commit 作成・PR 作成・Git Flow の feature ブランチ作成・KMP/CMP アプリアイコン差し替え・アプリバージョン更新と、エージェントによる機能開発フロー（dev-flow）を行う、プロジェクトに依存しない汎用スキル集"
+      "description": "ディスク容量の整理・GIF 変換・Kotlin コード改善・commit 作成・PR 作成・Git Flow の feature ブランチ作成・KMP/CMP アプリアイコン差し替え・アプリバージョン更新と、エージェントによる機能開発フロー（feature-workflow）を行う、プロジェクトに依存しない汎用スキル集"
     }
   ]
 }

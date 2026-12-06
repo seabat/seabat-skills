@@ -28,10 +28,10 @@ jobs:
       - name: スキルの構成を検証する
         run: bash tests/check-skills.sh
 
-      # app-version-increment の検出スクリプトの回帰を、生成したフィクスチャで確かめる
+      # increment-app-version の検出スクリプトの回帰を、生成したフィクスチャで確かめる
       - name: バージョン検出スクリプトを検査する
         run: bash tests/check-detect-app-versions.sh
 
-      # dev-flow のアプリのコードの変更の判定スクリプトを、一時リポジトリで確かめる
+      # feature-workflow のアプリのコードの変更の判定スクリプトを、一時リポジトリで確かめる
       - name: アプリのコードの変更の判定スクリプトを検査する
         run: bash tests/check-detect-app-change.sh

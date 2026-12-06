@@ -1,5 +1,5 @@
 ---
-name: acceptance-test
+name: verify-acceptance
 description: 設計書の受け入れ条件から受け入れテストケース（目的・手順・期待）を作成し（create）、実際の端末・実行環境でプロジェクトの操作スキルを使って実行・記録する（run）。テスト工程で使う。「受け入れテストを作って」「この機能を端末で確認して」のような依頼でも起動する。
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Skill, ToolSearch
 ---
@@ -10,7 +10,7 @@ allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Skill, ToolSearch
 既存機能のデグレ確認（リグレッション）は本スキルの範囲外で、プロファイルの「リグレッション」スキルが担う。
 
 プロジェクト固有の値（プラットフォーム・標準端末・操作スキル・テストデータの接頭辞・スクリーンショットの保存先・
-環境起因とみなす事象）は、プロジェクトの `.claude/dev-flow.md`（プロファイル）の「プラットフォーム」節から読む。
+環境起因とみなす事象）は、プロジェクトの `.claude/feature-workflow.md`（プロファイル）の「プラットフォーム」節から読む。
 
 ## 引数
 

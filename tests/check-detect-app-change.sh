@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # =============================================================================
 # check-detect-app-change.sh
-# dev-flow の detect-app-change.sh（アプリのコードの変更の判定）の回帰を防ぐ検査。
+# feature-workflow の detect-app-change.sh（アプリのコードの変更の判定）の回帰を防ぐ検査。
 # 一時ディレクトリに git リポジトリとプロファイルを作り、差分ごとの出力を確かめる。
 # リポジトリのルートで実行する: bash tests/check-detect-app-change.sh
 # =============================================================================
 set -uo pipefail
 
-SCRIPT="$(pwd)/plugins/seabat-skills/skills/dev-flow/scripts/detect-app-change.sh"
+SCRIPT="$(pwd)/plugins/seabat-skills/skills/feature-workflow/scripts/detect-app-change.sh"
 [ -f "$SCRIPT" ] || { echo "✘ $SCRIPT が見つからない" >&2; exit 1; }
 
 WORK=$(mktemp -d)
@@ -30,7 +30,7 @@ expect() {  # <名前> <期待の1行目> <期待の終了コード> [<出力に
 
 profile() {  # <パス行の値>
   mkdir -p .claude
-  printf '# p\n\n## アプリのコード\n\n| 項目 | 値 |\n|---|---|\n| パス | %s |\n\n## 単体テスト\n\n| パス | `docs/` |\n' "$1" > .claude/dev-flow.md
+  printf '# p\n\n## アプリのコード\n\n| 項目 | 値 |\n|---|---|\n| パス | %s |\n\n## 単体テスト\n\n| パス | `docs/` |\n' "$1" > .claude/feature-workflow.md
 }
 
 reset_repo() {

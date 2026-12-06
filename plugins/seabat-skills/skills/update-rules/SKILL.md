@@ -1,5 +1,5 @@
 ---
-name: rule-update
+name: update-rules
 description: 開発中に得た知見を、プロジェクトのルール・スキル・エージェント定義への更新提案としてまとめ（propose）、承認された提案を反映して検証・別 commit する（apply）。開発エージェントが報告末尾の提案を書くとき、承認後に rule-updater エージェントが反映するときに使う。「この学びをルールに入れて」のような依頼でも起動する。
 allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 ---
@@ -9,7 +9,7 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 開発を重ねるほどルールとスキルが育つようにする仕組み。ただしルールは自動レビュー（commit の可否）の
 判定基準にもなるため、**承認なしに書き換えない**。
 
-更新対象の区分（直接更新してよいもの / 承認が必要なもの）は、プロジェクトの `.claude/dev-flow.md`
+更新対象の区分（直接更新してよいもの / 承認が必要なもの）は、プロジェクトの `.claude/feature-workflow.md`
 （プロファイル）の「更新運用」節から読む。プロファイルがなければ、すべて承認が必要とみなす。
 
 ## 引数
@@ -17,7 +17,7 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 | 引数 | 意味 |
 |---|---|
 | `propose` | 提案の書き方を確認し、提案を作る（開発エージェント用） |
-| `apply <提案一覧>` | 承認された提案を反映する（/dev-flow の `seabat-skills:rule-updater` エージェント用） |
+| `apply <提案一覧>` | 承認された提案を反映する（/feature-workflow の `seabat-skills:rule-updater` エージェント用） |
 | `--base <branch>` | apply 後のルール再検査に渡す比較基準 |
 
 ---
@@ -63,7 +63,7 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 1. **対象ファイルがプロジェクトの外**（プラグインのスキル・エージェントなど、カレントディレクトリの
    リポジトリに含まれないファイル）なら反映しない。「反映しなかった提案」として「プラグイン側で対応が必要」と
    理由を付けて返す（プラグインは配布元のリポジトリで別途変更するため）
-   - 注: seabat-skills 自身のリポジトリで `/dev-flow` を使う場合は、プラグインのファイルがプロジェクト内にあるため
+   - 注: seabat-skills 自身のリポジトリで `/feature-workflow` を使う場合は、プラグインのファイルがプロジェクト内にあるため
      この判定には当たらず、通常どおり反映する
 2. 対象ファイルを読み、**そのファイルの既存の書式に合わせて**反映する
    - ルールファイルに判定基準節（チェック対象ファイル・ID 付きチェック項目・必須 / 推奨）がある場合は、

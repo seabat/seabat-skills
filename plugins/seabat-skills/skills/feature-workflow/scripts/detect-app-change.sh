@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # =============================================================================
 # detect-app-change.sh
-# 起点ブランチからの差分（commit 済み・未 commit・untracked）が、プロファイル（.claude/dev-flow.md）の
-# 「アプリのコード」節のパスに触れるかを判定する。dev-flow の進行役が工程 5・7 の前に実行する。
+# 起点ブランチからの差分（commit 済み・未 commit・untracked）が、プロファイル（.claude/feature-workflow.md）の
+# 「アプリのコード」節のパスに触れるかを判定する。feature-workflow の進行役が工程 5・7 の前に実行する。
 #
 # 使い方: bash detect-app-change.sh <起点ブランチ>   （リポジトリ内で実行する）
 #
@@ -25,7 +25,7 @@ base_ref=$1
 root=$(git rev-parse --show-toplevel 2>/dev/null) || fail "git リポジトリの中で実行する"
 cd "$root" || fail "リポジトリのルートに移動できない"
 
-profile=.claude/dev-flow.md
+profile=.claude/feature-workflow.md
 if [ ! -f "$profile" ]; then echo NO_LIST; exit 0; fi
 
 # 「## アプリのコード」節の「| パス |」行から、バッククォートで囲んだパスを取り出す。
