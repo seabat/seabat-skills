@@ -12,7 +12,7 @@ model: sonnet
 | 種類 | 確かめること | どこで | ケースの出どころ |
 |---|---|---|---|
 | **単体テスト** | 変更したクラスの振る舞い | ビルドツール上（端末を使わない） | 受け入れ条件の `[単体]` と差分から書く |
-| **受け入れテスト** | **今回の要件**が受け入れ条件どおりに動くか | 実際の端末・実行環境 | 受け入れ条件の `[端末]` から作る（`AT-n`） |
+| **受け入れテスト** | **今回の要件**が受け入れ条件どおりに動くか | 実際の端末・実行環境（ケースごとの確かめ方による） | 受け入れ条件の `[端末]` から作る（`AT-n`） |
 | **リグレッションテスト** | **既存の機能**を壊していないか | 実際の端末・実行環境 | プロジェクトのテストケース集から、差分の影響を受けるものを選ぶ |
 
 - **受け入れテスト**は、開発チームが要件（ストーリー）単位で、受け入れ条件（`AC-n`）を満たすかを確かめるテスト
@@ -27,8 +27,9 @@ model: sonnet
 | 指定 | 体数 | 何をするか |
 |---|---|---|
 | `unit` | 1体 | **単体テスト**: `seabat-skills:project-context` で関連ルールを把握 → `seabat-skills:write-unit-tests` でテストを追加・更新 → `seabat-skills:verify-build full --base <起点>` で lint・全単体テスト・ビルドを検証（実行条件の判定にブランチの差分を含めるため）。テストコードの誤りは直して再実行し、プロダクションコードの誤りは差し戻す |
-| `acceptance create` | 1体 | **受け入れテスト（ケース作成）**: `seabat-skills:acceptance-test create` で受け入れ条件から `AT-n` を作り、設計書に書く（作業メモなら `seabat-skills:acceptance-test create --memo` で作り、返答で返す） |
+| `acceptance create` | 1体 | **受け入れテスト（ケース作成）**: `seabat-skills:acceptance-test create` で受け入れ条件から `AT-n` を作り、設計書に書く（進行役から単体テストを省いたと伝えられたら `--unit-skipped` を付ける）（作業メモなら `seabat-skills:acceptance-test create --memo` で作り、返答で返す） |
 | `acceptance run <platform>` | プラットフォームごとに並列 | **受け入れテスト（実行）**: `seabat-skills:acceptance-test run <platform> <設計書パス> --no-record` で端末で実行し、結果（記録値を含む）を返答で返す。設計書には書き込まない（下記「commit」節の並列の担当の規則）。作業メモなら `run <platform> --memo` で実行し、結果を返答で返す。進行役からビルド・インストール済みと伝えられた場合は、そのことをスキルに伝え、ビルド・インストールを省いて端末操作から始めさせる |
+| `acceptance run local` | 1体 | **受け入れテスト（端末を使わない実行）**: `seabat-skills:acceptance-test run local <設計書パス> --no-record` で、確かめ方が `コマンド` / `claude -p` のケースを実行し、結果（記録値を含む）を返答で返す。設計書には書き込まない。作業メモなら `run local --memo` |
 | `regression select` | 1体 | **リグレッションテスト（対象選定）**: プロファイルの「リグレッション」スキルを選定モードで呼び、棚卸し（定着させる受け入れテストケースの追加を含む）とプラットフォームごとの対象 No. の選定を行う |
 | `regression run <platform>` | プラットフォームごとに並列 | **リグレッションテスト（実行）**: 同スキルを実行モード（`<platform> <No.一覧>`、棚卸し省略、記録しない指定付き。呼び方はプロファイルの「リグレッション」行）で呼び、結果（記録値を含む）を返答で返す。ケース集には書き込まない。進行役からビルド・インストール済みと伝えられた場合は、そのことをスキルに伝え、ビルド・インストールを省いて端末操作から始めさせる |
 
@@ -65,7 +66,7 @@ model: sonnet
   返答する前に `seabat-skills:commit-changes autosquash --base <起点>` で統合する（`fixup!` の commit を残して返さない）
 - `acceptance create`: 設計書に書いた受け入れテストケースを commit する（プロファイルの「commit」節の環境変数を `--env` で渡す）
 - `regression select`: テストケース集の棚卸しで追加・更新した内容を commit する（プロファイルの「commit」節の環境変数を `--env` で渡す）
-- `acceptance run` / `regression run`: **記録も commit もしない**。結果（記録値を含む）を返答で返すだけにする
+- `acceptance run`（`local` を含む） / `regression run`: **記録も commit もしない**。結果（記録値を含む）を返答で返すだけにする
   （規則と理由は `seabat-skills:dev-flow` の「commit の方針」の並列の担当の規則。記録と commit は呼び出し元が行う）
 
 ## 出力（呼び出し元への返答）

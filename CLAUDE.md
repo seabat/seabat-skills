@@ -17,7 +17,8 @@ Claude Code には**プラグイン**としてインストールする（marketp
 1. `plugins/seabat-skills/skills/<skill-name>/SKILL.md` を作る（エージェントは `plugins/seabat-skills/agents/<agent-name>.md`）
 2. `claude plugin validate plugins/seabat-skills` で manifest を検証する
 3. `bash .github/scripts/check-skills.sh` でスキル本体を検証する
-   （`app-version-increment` の検出スクリプトを変えたら `bash .github/scripts/check-detect-app-versions.sh` も実行する）
+   （`app-version-increment` の検出スクリプトを変えたら `bash .github/scripts/check-detect-app-versions.sh`、
+   dev-flow の `detect-app-change.sh` を変えたら `bash .github/scripts/check-detect-app-change.sh` も実行する）
 4. `claude plugin details seabat-skills@seabat` でスキル・エージェントが列挙されるか確認する
 5. 実際に `/<skill-name>` で呼び出して動作確認する
 6. `plugin.json` の `version` を上げる（main 追従運用なのでタグは打たない）

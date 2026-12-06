@@ -103,6 +103,7 @@ Gradle・Kotlin・NDK・Rust の「どの版が使われているか」をこの
 ├── .github/
 │   ├── scripts/check-skills.sh               # スキル構成の検査
 │   ├── scripts/check-detect-app-versions.sh      # app-version-increment の検出スクリプトの回帰検査
+│   ├── scripts/check-detect-app-change.sh        # dev-flow のアプリのコードの変更の判定の回帰検査
 │   └── workflows/validate.yml                # CI
 ├── CLAUDE.md                                 # スキル追加時の規約
 └── plugins/seabat-skills/
@@ -123,6 +124,7 @@ Gradle・Kotlin・NDK・Rust の「どの版が使われているか」をこの
 claude plugin validate plugins/seabat-skills
 bash .github/scripts/check-skills.sh
 bash .github/scripts/check-detect-app-versions.sh   # app-version-increment の検出スクリプトを変えた場合
+bash .github/scripts/check-detect-app-change.sh    # dev-flow の detect-app-change.sh を変えた場合
 ```
 
 ## ライセンス
