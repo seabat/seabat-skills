@@ -17,6 +17,7 @@ Claude Code には**プラグイン**としてインストールする（marketp
 1. `plugins/seabat-skills/skills/<skill-name>/SKILL.md` を作る（エージェントは `plugins/seabat-skills/agents/<agent-name>.md`）
 2. `claude plugin validate plugins/seabat-skills` で manifest を検証する
 3. `bash .github/scripts/check-skills.sh` でスキル本体を検証する
+   （`app-version-increment` の検出スクリプトを変えたら `bash .github/scripts/check-detect-app-versions.sh` も実行する）
 4. `claude plugin details seabat-skills@seabat` でスキル・エージェントが列挙されるか確認する
 5. 実際に `/<skill-name>` で呼び出して動作確認する
 6. `plugin.json` の `version` を上げる（main 追従運用なのでタグは打たない）
@@ -48,6 +49,21 @@ Claude Code には**プラグイン**としてインストールする（marketp
 
 - スキル・エージェントから他のスキル・エージェントを呼ぶ指示は、**`seabat-skills:<name>` の名前空間付き**で書く。
   名前空間なしの名前は、利用者のプロジェクトや他のプラグインに同名のものがあると別物に解決される
+
+### commit の形式をスキル本文に固定しない
+
+- commit を作るスキル・エージェントは、メッセージの形式（type・言語・トレーラー）を本文に固定しない。
+  形式は `seabat-skills:commit-changes` のステップ2（呼び出し元の指示 → commit ルール → commit の前例）で決め、
+  独自に commit するスキル（例: `app-version-increment`）もその順を参照する
+- 例を書く場合は目的だけを書く（例: 「目的: 設計書の追加」）。`docs: …` のような形式つきの例は、
+  ルールのないプロジェクトでも形式を決めてしまうため書かない
+
+### スキルの設計方針（ハーネス設計）
+
+- スキル本文には目的・手順の骨格・判断の基準だけを書き、起こりうる例外を列挙しない
+- 確実さはスクリプトによる検出・検算・失敗時の巻き戻しで担保する。想定外の入力ではスクリプトが理由を示して止まり、人に委ねる
+- レビューで見つかった例外は、黙って誤った結果になるものだけ仕組みで塞ぎ、止まるだけ・確認が増えるだけのものは既知の制約として扱う
+- モデルから起動できるスキルが、push・PR の作成・削除など元に戻せない操作をする場合は、呼ばれ方に関係なく、実行前の確認を手順に必ず置く（ファイルの書き換え・commit は git で戻せるため対象外）
 
 ### 同梱スクリプトの参照
 
@@ -94,6 +110,9 @@ claude plugin validate plugins/seabat-skills  # プラグイン定義
 
 # スキル本体の検証（validate は manifest しか見ないため必要）
 bash .github/scripts/check-skills.sh
+
+# app-version-increment の検出スクリプトの回帰検査（一時ディレクトリにフィクスチャを生成して確かめる）
+bash .github/scripts/check-detect-app-versions.sh
 
 # 手元での動作確認（ローカル clone をマーケットプレースとして登録済みの場合）
 claude plugin details seabat-skills@seabat

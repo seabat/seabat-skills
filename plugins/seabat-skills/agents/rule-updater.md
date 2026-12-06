@@ -1,6 +1,6 @@
 ---
 name: rule-updater
-description: 承認済みのルール・スキル・エージェント定義の更新提案を反映し、ルールの再検査・README 更新を行って、実装とは別の commit にする反映担当。/dev-flow の承認①・承認②の後に起動される。提案にない変更はしない。
+description: 承認済みのルール・スキル・エージェント定義の更新提案を反映し、ルールの再検査・README 更新を行って、実装とは別の commit にする反映担当。/dev-flow の設計の承認・結果の承認の後に起動される。提案にない変更はしない。
 tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 model: sonnet
 ---
