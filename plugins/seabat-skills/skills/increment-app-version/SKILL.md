@@ -1,5 +1,5 @@
 ---
-name: app-version-increment
+name: increment-app-version
 description: KMP / CMP プロジェクトの Android（versionName / versionCode）と iOS（MARKETING_VERSION / CURRENT_PROJECT_VERSION）のアプリバージョンを同じ値に更新し、対象ファイルだけを commit する。対象はプロジェクトから自動検出する。「バージョンを上げて」「versionName を 1.5.0 にして」のような依頼や、リリース準備のスキルから呼ばれたときに起動する。バージョン更新を求められていない作業の途中では起動しない。
 allowed-tools: Bash, Read, Skill
 ---
@@ -8,7 +8,7 @@ allowed-tools: Bash, Read, Skill
 
 Android と iOS のアプリバージョンを同じ値に更新し、対象ファイルだけを commit する。すべての出力は日本語で行う。
 
-- ユーザーの依頼（`/app-version-increment` やバージョン更新の依頼）か、他のスキル（リリース準備など）から呼ばれたときに使う。
+- ユーザーの依頼（`/increment-app-version` やバージョン更新の依頼）か、他のスキル（リリース準備など）から呼ばれたときに使う。
   バージョン更新を求められていない作業の途中で、自分から起動しない
 - **書き換えの前に必ず1回、ユーザーの確認を取る**（ステップ4）。引数の有無・呼ばれ方に関係なく省略しない
   （モデルが引数を推測して呼んだ場合の歯止め）
@@ -17,8 +17,8 @@ Android と iOS のアプリバージョンを同じ値に更新し、対象フ�
   その出力（理由）を示してユーザーに委ねる
 
 ```
-/app-version-increment 1.5.0    # versionName を指定
-/app-version-increment          # マイナー +1 の案を示して確認
+/increment-app-version 1.5.0    # versionName を指定
+/increment-app-version          # マイナー +1 の案を示して確認
 ```
 
 ## サポート範囲
@@ -106,4 +106,4 @@ diff を示してから、`seabat-skills:commit-changes` に `--only <対象フ�
 
 ### ステップ6: 報告
 
-新しいバージョンと commit を報告して終わる。push と PR 作成はしない（`/seabat-skills:pr-create` を案内する）。
+新しいバージョンと commit を報告して終わる。push と PR 作成はしない（`/seabat-skills:create-pr` を案内する）。

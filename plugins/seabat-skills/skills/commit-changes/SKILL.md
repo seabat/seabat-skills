@@ -47,7 +47,7 @@ git diff --stat HEAD
 形式（件名の形・type・言語・本文）は次の順に決める。上で決まった事項は下を見ない。
 
 1. **呼び出し元の指示**
-2. **commit ルール**: 次の標準の置き場を順に探す（プロファイル `.claude/dev-flow.md` は読まない。
+2. **commit ルール**: 次の標準の置き場を順に探す（プロファイル `.claude/feature-workflow.md` は読まない。
    このスキルはプロファイルに依存しないため）
    - `CLAUDE.md`・`.claude/CLAUDE.md`・`CONTRIBUTING.md`・`.github/CONTRIBUTING.md` にある commit の規約と、
      そこから参照されているルールファイル

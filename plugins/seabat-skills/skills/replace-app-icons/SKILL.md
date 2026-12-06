@@ -1,5 +1,5 @@
 ---
-name: icon-replacer
+name: replace-app-icons
 description: KMP / CMP プロジェクトの Android / iOS アプリアイコン・スプラッシュ・背景色を一括で差し替える。content_image・transparent_image・bg_color を受け取り、差し替え先はプロジェクトから自動検出して承認後に上書きする。Android・iOS 単独や React Native・Flutter は対象外。
 disable-model-invocation: true
 ---
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 KMP（Kotlin Multiplatform）/ CMP（Compose Multiplatform）プロジェクトの Android・iOS アプリアイコン、スプラッシュスクリーン、および関連する背景色を一括で差し替える。すべての出力は日本語で行う。
 
-> **このスキルは開発者が明示的に実行する**もの（`/icon-replacer`）。3つの入力パラメータと Android Studio での事前生成が必要なため、Claude が実装中に自動起動する類の作業ではない（frontmatter の `disable-model-invocation: true` で自動起動を止めている）。
+> **このスキルは開発者が明示的に実行する**もの（`/replace-app-icons`）。3つの入力パラメータと Android Studio での事前生成が必要なため、Claude が実装中に自動起動する類の作業ではない（frontmatter の `disable-model-invocation: true` で自動起動を止めている）。
 
 ## サポート範囲
 
@@ -55,7 +55,7 @@ KMP（Kotlin Multiplatform）/ CMP（Compose Multiplatform）プロジェクト�
 **呼び出し例:**
 
 ```
-/icon-replacer
+/replace-app-icons
 content_image: ~/Desktop/app_icon.png
 transparent_image: ~/Desktop/app_icon_transparent.png
 bg_color: #FBF2E9

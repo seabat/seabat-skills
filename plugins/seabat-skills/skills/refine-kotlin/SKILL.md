@@ -1,6 +1,6 @@
 ---
-name: kotlin-refiner
-description: Kotlin コードを分析し、慣用的な Kotlin テクニックを適用して改善提案・自動修正を行う。`/kotlin-refiner` で起動。引数にファイルパスを渡すと対象ファイルを解析。引数なしの場合は IDE で開いているファイルまたはユーザーに確認する。
+name: refine-kotlin
+description: Kotlin コードを分析し、慣用的な Kotlin テクニックを適用して改善提案・自動修正を行う。`/refine-kotlin` で起動。引数にファイルパスを渡すと対象ファイルを解析。引数なしの場合は IDE で開いているファイルまたはユーザーに確認する。
 tools: Read, Edit, Bash, Glob, Grep
 ---
 

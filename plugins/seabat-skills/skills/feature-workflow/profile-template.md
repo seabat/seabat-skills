@@ -1,11 +1,11 @@
-# dev-flow プロジェクトプロファイル（<プロジェクト名>）
+# feature-workflow プロジェクトプロファイル（<プロジェクト名>）
 
 <!--
-seabat-skills プラグインの dev-flow 一式のプロファイルのテンプレート。プロジェクトルートの `.claude/dev-flow.md` に
+seabat-skills プラグインの feature-workflow 一式のプロファイルのテンプレート。プロジェクトルートの `.claude/feature-workflow.md` に
 コピーし、`<…>` を埋める（使わない項目は空欄のままでよい）。このコメントはコピー後に削除してよい
 -->
 
-`seabat-skills:dev-flow` と開発エージェント・汎用スキル（seabat-skills プラグイン）が読む、
+`seabat-skills:feature-workflow` と開発エージェント・汎用スキル（seabat-skills プラグイン）が読む、
 **このプロジェクト固有の値**をまとめたファイル。
 
 - 見出し（`## …`）と表の列名・項目名は各スキルが参照するため変更しないこと
@@ -21,8 +21,8 @@ seabat-skills プラグインの dev-flow 一式のプロファイルのテン�
 | ルール索引 | <ルールの一覧と「いつ読むか」を書いた場所。例: `CLAUDE.md` の「詳細ルール」節> |
 | ルールディレクトリ | <例: `.claude/rules/`（省略時の既定）> |
 
-- ルールディレクトリの各ルールファイルの末尾に「## 判定基準（rules-reviewer）」節（チェック対象ファイルと、
-  ID 付きのチェック項目・必須 / 推奨）を置くと、`seabat-skills:rules-reviewer` がそれに従って差分を判定する
+- ルールディレクトリの各ルールファイルの末尾に「## 判定基準（review-rules）」節（チェック対象ファイルと、
+  ID 付きのチェック項目・必須 / 推奨）を置くと、`seabat-skills:review-rules` がそれに従って差分を判定する
 
 ## ブランチ
 
@@ -31,7 +31,7 @@ seabat-skills プラグインの dev-flow 一式のプロファイルのテン�
 | 開発ブランチ | <例: `develop`（Git Flow。feature ブランチの起点、差分の比較基準）> |
 | feature ブランチのプレフィックス | <例: `feature/`> |
 
-- ブランチの作成は `seabat-skills:feature-branch` が行う。このスキルは本ファイルを読まず、
+- ブランチの作成は `seabat-skills:create-feature-branch` が行う。このスキルは本ファイルを読まず、
   `git config gitflow.branch.develop` / `gitflow.prefix.feature`、なければ既定値 `develop` / `feature/` を使う。
   上の表の値はスキル側の値と一致させること
 
@@ -40,7 +40,7 @@ seabat-skills プラグインの dev-flow 一式のプロファイルのテン�
 | 項目 | 値 |
 |---|---|
 | 置き場所 | <例: `docs/design/`> |
-| ファイル名 | <例: `<機能名>.md`（機能名は `seabat-skills:feature-branch estimate` の結果）> |
+| ファイル名 | <例: `<機能名>.md`（機能名は `seabat-skills:create-feature-branch estimate` の結果）> |
 
 ## コマンド
 
@@ -61,7 +61,7 @@ seabat-skills プラグインの dev-flow 一式のプロファイルのテン�
 |---|---|
 | パス | <アプリの動作に関わるパス。`/` で終わればリポジトリのルートからのディレクトリ、`/` を含まなければどの階層でも一致するファイル名。例: `app/src/`、`shared/`、`build.gradle.kts`> |
 
-- 差分がどれにも当たらなければ、`seabat-skills:dev-flow` は単体テストとリグレッションテストを省く
+- 差分がどれにも当たらなければ、`seabat-skills:feature-workflow` は単体テストとリグレッションテストを省く
   （ドキュメント・スキルだけの変更などで、アプリ向けのテストを回さないため）
 - 空欄・この節がない場合は省かない（他の項目と違い「未実施」にはせず、通常どおり行う）
 
@@ -91,10 +91,10 @@ seabat-skills プラグインの dev-flow 一式のプロファイルのテン�
 
 | 項目 | 値 |
 |---|---|
-| /dev-flow の中の commit に付ける環境変数 | <例: pre-commit フックの重い検査を省くための変数。なければ空欄> |
+| /feature-workflow の中の commit に付ける環境変数 | <例: pre-commit フックの重い検査を省くための変数。なければ空欄> |
 
 - commit は `seabat-skills:commit-changes` で作る。このスキルは本ファイルを読まないため、
-  /dev-flow とエージェントは上の環境変数を `--env <変数>=<値>` として渡す
+  /feature-workflow とエージェントは上の環境変数を `--env <変数>=<値>` として渡す
 - メッセージの形式は本ファイルには書かない。プロジェクトの commit ルール（CLAUDE.md・CONTRIBUTING.md・`.claude/rules/` 等。
   なければリポジトリの前例）から `seabat-skills:commit-changes` が決める
 
@@ -108,10 +108,10 @@ seabat-skills プラグインの dev-flow 一式のプロファイルのテン�
 
 | 役割 | スキル | 備考 |
 |---|---|---|
-| ルール検査 | <例: `seabat-skills:rules-reviewer`> | `--base <起点ブランチ>` を渡せる |
-| リグレッション | <リグレッションテストのスキル> | 選定モード・実行モード（記録しない指定を含む）の呼び方（`seabat-skills:dev-flow` の「リグレッションスキルとの約束事」を満たすこと） |
+| ルール検査 | <例: `seabat-skills:review-rules`> | `--base <起点ブランチ>` を渡せる |
+| リグレッション | <リグレッションテストのスキル> | 選定モード・実行モード（記録しない指定を含む）の呼び方（`seabat-skills:feature-workflow` の「リグレッションスキルとの約束事」を満たすこと） |
 | README 更新 | <README を更新するスキル> | <実行条件> |
-| PR 作成 | <例: `seabat-skills:pr-create`> | ユーザーの確認後のみ |
+| PR 作成 | <例: `seabat-skills:create-pr`> | ユーザーの確認後のみ |
 
 ## 更新運用
 
@@ -119,4 +119,4 @@ seabat-skills プラグインの dev-flow 一式のプロファイルのテン�
 |---|---|
 | 直接更新してよい | <テスト担当がその場で更新してよいファイル（操作レシピ・テストケース表など）> |
 | 提案 → 承認が必要 | <例: `<ルールディレクトリ>/*.md`、`<スキルディレクトリ>/*/SKILL.md`、本ファイル> |
-| プラグインのスキル・エージェント | プロジェクトからは反映しない（`seabat-skills:rule-update apply` は「プラグイン側で対応が必要」として返す） |
+| プラグインのスキル・エージェント | プロジェクトからは反映しない（`seabat-skills:update-rules apply` は「プラグイン側で対応が必要」として返す） |

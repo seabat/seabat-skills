@@ -17,8 +17,8 @@ Claude Code には**プラグイン**としてインストールする（marketp
 1. `plugins/seabat-skills/skills/<skill-name>/SKILL.md` を作る（エージェントは `plugins/seabat-skills/agents/<agent-name>.md`）
 2. `claude plugin validate plugins/seabat-skills` で manifest を検証する
 3. `bash tests/check-skills.sh` でスキル本体を検証する
-   （`app-version-increment` の検出スクリプトを変えたら `bash tests/check-detect-app-versions.sh`、
-   dev-flow の `detect-app-change.sh` を変えたら `bash tests/check-detect-app-change.sh` も実行する）
+   （`increment-app-version` の検出スクリプトを変えたら `bash tests/check-detect-app-versions.sh`、
+   feature-workflow の `detect-app-change.sh` を変えたら `bash tests/check-detect-app-change.sh` も実行する）
 4. `claude plugin details seabat-skills@seabat` でスキル・エージェントが列挙されるか確認する
 5. 実際に `/<skill-name>` で呼び出して動作確認する
 6. `plugin.json` の `version` を上げる（main 追従運用なのでタグは打たない）
@@ -30,6 +30,9 @@ Claude Code には**プラグイン**としてインストールする（marketp
 - **`SKILL.md` は大文字**。macOS は大文字小文字を区別しないため小文字 `skill.md` でも手元では動くが、
   **Linux・CI ではスキルとして検出されない**
 - frontmatter に `name` と `description` は必須。`name` はディレクトリ名と一致させる
+- スキル名は動詞始まりの命令形にする（例: `commit-changes`・`verify-build`）。`/<name>` で呼んだとき、何をするかが読み取れるようにするため
+  - 例外: 自分では作業せず、複数のスキル・エージェントを順に呼んで工程を進めるスキルは `<対象>-workflow` にする
+- エージェント名は役割を表す名詞にする（例: `code-reviewer`）。スキル名と形を分け、名前だけでスキルかエージェントかが分かるようにするため
 - `description` は起動条件（どんな依頼で発動するか）を含めて書く
 - `description` は**毎セッションのコンテキストに常駐する**（always-on トークン）。
   必要な起動条件は落とさず、冗長な説明は避ける
@@ -55,7 +58,7 @@ Claude Code には**プラグイン**としてインストールする（marketp
 
 - commit を作るスキル・エージェントは、メッセージの形式（type・言語・トレーラー）を本文に固定しない。
   形式は `seabat-skills:commit-changes` のステップ2（呼び出し元の指示 → commit ルール → commit の前例）で決め、
-  独自に commit するスキル（例: `app-version-increment`）もその順を参照する
+  独自に commit するスキル（例: `increment-app-version`）もその順を参照する
 - 例を書く場合は目的だけを書く（例: 「目的: 設計書の追加」）。`docs: …` のような形式つきの例は、
   ルールのないプロジェクトでも形式を決めてしまうため書かない
 
@@ -100,7 +103,7 @@ Claude Code には**プラグイン**としてインストールする（marketp
 ### 外部記事を参考にした場合
 
 SKILL.md の末尾に「参考記事」表（記事タイトル・URL・反映した内容）を書く。
-記事を追加で反映したらこの表に追記する（`kotlin-refiner` が参考実装）。
+記事を追加で反映したらこの表に追記する（`refine-kotlin` が参考実装）。
 
 ## 検証
 
@@ -112,7 +115,7 @@ claude plugin validate plugins/seabat-skills  # プラグイン定義
 # スキル本体の検証（validate は manifest しか見ないため必要）
 bash tests/check-skills.sh
 
-# app-version-increment の検出スクリプトの回帰検査（一時ディレクトリにフィクスチャを生成して確かめる）
+# increment-app-version の検出スクリプトの回帰検査（一時ディレクトリにフィクスチャを生成して確かめる）
 bash tests/check-detect-app-versions.sh
 
 # 手元での動作確認（ローカル clone をマーケットプレースとして登録済みの場合）

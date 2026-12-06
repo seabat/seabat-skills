@@ -1,5 +1,5 @@
 ---
-name: project-context
+name: gather-project-context
 description: 作業内容（要件または差分）に関係するプロジェクトのルール・スキル・プロファイル設定を選び出し、要点をまとめて返す。開発エージェント（設計・実装・レビュー・テスト）が作業開始時に呼ぶ。どのルールを読むべきか判断したいときにも使う。
 allowed-tools: Read, Glob, Grep, Bash
 ---
@@ -18,7 +18,8 @@ allowed-tools: Read, Glob, Grep, Bash
 
 ## ステップ1: プロファイルを読む
 
-プロジェクトの `.claude/dev-flow.md`（プロファイル）を読む。存在しない場合は「プロファイルなし」と記録し、
+プロジェクトの `.claude/feature-workflow.md`（プロファイル）を読む。旧パス `.claude/dev-flow.md` だけがある場合は、
+移すよう伝えて止まる。どちらも存在しない場合は「プロファイルなし」と記録し、
 以降は CLAUDE.md とルールディレクトリだけで判断する（工程は止めない）。
 
 ## ステップ2: ルールの候補を集める

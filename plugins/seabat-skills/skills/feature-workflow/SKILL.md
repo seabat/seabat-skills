@@ -1,11 +1,11 @@
 ---
-name: dev-flow
-description: 要件を受け取り、設計・実装・レビュー・テストの各工程を開発エージェントに任せて進める進行役（承認は設計後と結果確認の2回。commit は各工程で変更のまとまりごとに作られる）。小さな修正向けの軽量モード（--quick）あり。使い方: /seabat-skills:dev-flow [--quick] [--device <platform>] <要件>
+name: feature-workflow
+description: 要件を受け取り、設計・実装・レビュー・テストの各工程を開発エージェントに任せて進める進行役（承認は設計後と結果確認の2回。commit は各工程で変更のまとまりごとに作られる）。小さな修正向けの軽量モード（--quick）あり。使い方は /seabat-skills:feature-workflow [--quick] [--device <platform>] <要件>
 disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestion, SendMessage, ToolSearch
 ---
 
-# 開発フロー（/seabat-skills:dev-flow）
+# 開発フロー（/seabat-skills:feature-workflow）
 
 あなた（メインセッション）は**進行役**です。各工程をエージェントとスキルに任せ、成果物を次の工程へ渡し、
 差戻しを判断し、ユーザーへの確認を行います。**自分では設計・実装・レビュー・テストをしない**
@@ -28,13 +28,14 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
 | レビュー | `seabat-skills:code-reviewer` | エージェント |
 | テスト | `seabat-skills:tester` | エージェント |
 | ルール・スキル更新の反映 | `seabat-skills:rule-updater` | エージェント |
-| 設計書・作業メモ | `seabat-skills:design-doc` | スキル |
-| 起点推定・ブランチ作成 | `seabat-skills:feature-branch` | スキル |
+| 設計書・作業メモ | `seabat-skills:write-design-doc` | スキル |
+| 起点推定・ブランチ作成 | `seabat-skills:create-feature-branch` | スキル |
 | commit | `seabat-skills:commit-changes` | スキル |
-| ルール・スキル更新 | `seabat-skills:rule-update` | スキル |
+| ルール・スキル更新 | `seabat-skills:update-rules` | スキル |
 
 プロジェクト固有の設定（コマンド・端末・ブランチ規則・役割ごとのスキル）は、プロファイル
-`.claude/dev-flow.md`（プロジェクトルートからの相対パス）にある。**最初に読むこと。** 存在しない場合は、
+`.claude/feature-workflow.md`（プロジェクトルートからの相対パス）にある。**最初に読むこと。** 旧パス `.claude/dev-flow.md`
+だけがある場合は、移すよう伝えて止まる。どちらも存在しない場合は、
 その旨と、プロファイルのテンプレート `${CLAUDE_SKILL_DIR}/profile-template.md` の場所をユーザーに伝えたうえで、
 プロファイルに依存する工程を「未実施」として進める。
 
@@ -79,7 +80,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
    - 指定なしでも、要件が小さな修正に見える場合（目安: 変更が1〜2ファイル、新規の画面・クラス・
      データ構造の変更・プラットフォーム固有の変更を含まない）は、AskUserQuestion で軽量モードを提案し、
      **同意された場合のみ**切り替える。提案時は「設計書を作らない」「リグレッションテストを省略する」の2点を伝える
-3. **起点推定**: `seabat-skills:feature-branch estimate <要件>` を実行する。返ってきた機能名を設計書ファイル名に、
+3. **起点推定**: `seabat-skills:create-feature-branch estimate <要件>` を実行する。返ってきた機能名を設計書ファイル名に、
    feature ブランチ名をブランチ作成に使う
 
 ## 1. 設計
@@ -104,9 +105,9 @@ AskUserQuestion で次を提示して確認する（質問文だけで判断で�
 
 ## 2. ブランチ作成・設計時のルール更新
 
-1. `seabat-skills:feature-branch create <feature ブランチ名>`（現在のブランチを使う判断なら不要）
+1. `seabat-skills:create-feature-branch create <feature ブランチ名>`（現在のブランチを使う判断なら不要）
    - **結果が「中断」なら 2・3 に進まない。** マージ済みのブランチと同名のための中断なら、
-     `seabat-skills:feature-branch estimate` からやり直して新しい名前を設計の承認と同じ形で確認する。
+     `seabat-skills:create-feature-branch estimate` からやり直して新しい名前を設計の承認と同じ形で確認する。
      通常モードでは、作成済み（untracked）の設計書のファイル名も新しい機能名に合わせて変える
      （設計の承認で機能名が変わった場合と同じ）
      それ以外（fast-forward できない・未 commit の変更との競合など）は、報告された状況と選択肢を
@@ -117,7 +118,7 @@ AskUserQuestion で次を提示して確認する（質問文だけで判断で�
      切り替え先の同名ファイルと内容が異なるときは、上書きする前に差分を示して AskUserQuestion で利用者に確認する
 2. 設計書を `seabat-skills:commit-changes` で commit する（通常モードのみ。目的: 設計書の追加）。
    3 のルール更新の反映より前に行う（未 commit の設計書が反映の commit に巻き込まれないようにするため）
-3. 設計の承認で承認されたルール・スキル更新があれば、`seabat-skills:rule-update apply` で**実装の前に**反映する
+3. 設計の承認で承認されたルール・スキル更新があれば、`seabat-skills:update-rules apply` で**実装の前に**反映する
    （実装担当・レビュー担当がその内容に従えるようにするため）。反映は `seabat-skills:rule-updater` を起動して任せる
    （渡すもの: 承認された提案の一覧）
 
@@ -222,7 +223,7 @@ bash "${CLAUDE_SKILL_DIR}/scripts/detect-app-change.sh" <起点>
 | 対象 | 扱い |
 |---|---|
 | レビューの**必須**指摘、テストの FAIL・ビルド失敗 | 実装へ差し戻す |
-| 受け入れテストケース自体の誤り（手順・期待が受け入れ条件と食い違う等）による FAIL | 実装へ差し戻さず、`acceptance create` を再実行してケースを直し、`acceptance run` をやり直す（作り直しでは、内容が変わらないケースの結果を引き継ぐ。`acceptance-test` の create 参照）。このやり直しも**差戻しの周回数に数える**（下記の最大3周の上限に含め、ケースの直しを際限なく繰り返さない）。ケースの誤りか実装の誤りか判断が付かなければ、要確認として AskUserQuestion で利用者に確認する |
+| 受け入れテストケース自体の誤り（手順・期待が受け入れ条件と食い違う等）による FAIL | 実装へ差し戻さず、`acceptance create` を再実行してケースを直し、`acceptance run` をやり直す（作り直しでは、内容が変わらないケースの結果を引き継ぐ。`verify-acceptance` の create 参照）。このやり直しも**差戻しの周回数に数える**（下記の最大3周の上限に含め、ケースの直しを際限なく繰り返さない）。ケースの誤りか実装の誤りか判断が付かなければ、要確認として AskUserQuestion で利用者に確認する |
 | レビューの**推奨**指摘、テストの環境起因 | 差し戻さず、結果の承認で提示する |
 
 - 差戻し後は 3 → 4 → 5 → 6 → 7 を再実行する。工程 6・7 は、差戻し前にどこまで進んでいたかで始め方を変える
@@ -265,7 +266,7 @@ commit は各工程で済んでいる。ここでは次を確認する。
 
 ## 9. ルール・スキル更新の反映
 
-結果の承認で選ばれた提案を、`seabat-skills:rule-updater` を起動して反映させる（内部で `seabat-skills:rule-update apply` を使い、別 commit にする）。
+結果の承認で選ばれた提案を、`seabat-skills:rule-updater` を起動して反映させる（内部で `seabat-skills:update-rules apply` を使い、別 commit にする）。
 渡すもの: 選ばれた提案の一覧、起点ブランチ（`--base` 用）。
 
 - 返答に「反映しなかった提案」やルール再検査の FAIL があれば、AskUserQuestion で対応（提案を直して再反映 /
@@ -305,7 +306,7 @@ push と PR 作成をしてよいか AskUserQuestion で確認し、承認され
 
 - **選定モード**: 起点ブランチと設計書を受け取り、テストケースの棚卸しを行って、プラットフォームごとの対象 No. と選定理由を返す
 - **実行モード**: プラットフォームと No. 一覧を受け取り、棚卸しを省略して fork せずに実行し、結果の要約を返す。
-  `/dev-flow` からは**記録しない指定**（例: `--no-record`）を付けて呼ぶ。このときテストケース集に書き込まず、
+  `/feature-workflow` からは**記録しない指定**（例: `--no-record`）を付けて呼ぶ。このときテストケース集に書き込まず、
   各ケースの記録値（ケース集の結果列にそのまま書ける値と、実行日・使用端末）を返す。記録値は結果列を上書きすべき
   ケースについてだけ返し、実行できなかったケースは記録値を返さず報告にだけ書く（進行役は受け取った記録値だけを書き込むため）
   （記録と commit は「commit の方針」の並列の担当の規則どおり進行役が行う）。記録しない指定の書き方は、

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # check-detect-app-versions.sh
-# app-version-increment スキルの検出スクリプト（detect-app-versions.sh）の回帰を防ぐ検査。
+# increment-app-version スキルの検出スクリプト（detect-app-versions.sh）の回帰を防ぐ検査。
 #
 # 一時ディレクトリにフィクスチャ（Android の build.gradle(.kts)・Xcode の project.pbxproj・
 # xcconfig・Info.plist 等）を生成し、detect-app-versions.sh の終了コードと出力、
@@ -10,7 +10,7 @@
 # =============================================================================
 set -uo pipefail
 
-SCRIPT="plugins/seabat-skills/skills/app-version-increment/scripts/detect-app-versions.sh"
+SCRIPT="plugins/seabat-skills/skills/increment-app-version/scripts/detect-app-versions.sh"
 
 if [ ! -f "$SCRIPT" ]; then
   echo "✘ $SCRIPT が見つからない" >&2

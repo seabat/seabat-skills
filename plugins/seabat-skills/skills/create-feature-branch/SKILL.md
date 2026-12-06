@@ -1,5 +1,5 @@
 ---
-name: feature-branch
+name: create-feature-branch
 description: Git Flow を導入したリポジトリで、要件から feature ブランチ名を作り、起点（開発ブランチ develop）を決めて（estimate）、feature ブランチを作成または既存のものに切り替える（create）。hotfix・release は扱わない。「この要件で feature ブランチを作って」「どのブランチから切ればいい？」のような依頼で起動する。
 allowed-tools: Bash, Read
 ---

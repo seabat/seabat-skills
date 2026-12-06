@@ -10,26 +10,26 @@ Claude Code には**プラグイン**としてインストールできます。
 
 | スキル | 内容 | 前提 |
 |---|---|---|
-| `acceptance-test` | 設計書の受け入れ条件から受け入れテストケースを作り（create）、端末・実行環境でプロジェクトの操作スキルを使って実行・記録する（run） | dev-flow のプロファイル |
-| `app-version-increment` | KMP / CMP プロジェクトの Android（versionName / versionCode）と iOS（MARKETING_VERSION / CURRENT_PROJECT_VERSION）のアプリバージョンを同じ値に更新し、対象ファイルだけを commit する。対象はプロジェクトから自動検出する（変数参照で書かれたバージョンは対象外）。バージョン更新の依頼や、リリース準備などの他のスキルから起動する | KMP / CMP プロジェクト、`git`、`python3` |
+| `verify-acceptance` | 設計書の受け入れ条件から受け入れテストケースを作り（create）、端末・実行環境でプロジェクトの操作スキルを使って実行・記録する（run） | feature-workflow のプロファイル |
+| `increment-app-version` | KMP / CMP プロジェクトの Android（versionName / versionCode）と iOS（MARKETING_VERSION / CURRENT_PROJECT_VERSION）のアプリバージョンを同じ値に更新し、対象ファイルだけを commit する。対象はプロジェクトから自動検出する（変数参照で書かれたバージョンは対象外）。バージョン更新の依頼や、リリース準備などの他のスキルから起動する | KMP / CMP プロジェクト、`git`、`python3` |
 | `commit-changes` | 変更をまとまりごとの小さな commit にする。メッセージの形式は commit ルール（CLAUDE.md・CONTRIBUTING.md・`.claude/rules/` 等）を優先し、なければ直近の git log に合わせる。修正を原因の commit に統合する fixup / autosquash、pre-commit フックによる中止（自動整形・FAIL）にも対応する | `git`（autosquash の非対話実行は Git 2.44 以降） |
-| `design-doc` | 受け入れ条件（AC-n）中心の設計書、または小さな修正向けの作業メモを決まった形式で作る | dev-flow のプロファイル |
-| `dev-flow` | 要件から、設計・実装・レビュー・テストを開発エージェントに任せて進める進行役（承認は設計後と結果確認の2回）。明示的に `/seabat-skills:dev-flow` で起動する | dev-flow のプロファイル（下記） |
-| `feature-branch` | Git Flow の feature ブランチを作る。要件から `feature/<動詞始まりの kebab-case>` の名前を作り、`develop` を fast-forward で最新にしてから切る。`develop` に未マージの `feature/*` 上や同名ブランチがある場合はそれを使う（マージ済みなら使わない。hotfix・release は扱わない） | `git`、Git Flow の開発ブランチ（`develop`。`git flow init` 済みならその設定に従う） |
+| `write-design-doc` | 受け入れ条件（AC-n）中心の設計書、または小さな修正向けの作業メモを決まった形式で作る | feature-workflow のプロファイル |
+| `feature-workflow` | 要件から、設計・実装・レビュー・テストを開発エージェントに任せて進める進行役（承認は設計後と結果確認の2回）。明示的に `/seabat-skills:feature-workflow` で起動する | feature-workflow のプロファイル（下記） |
+| `create-feature-branch` | Git Flow の feature ブランチを作る。要件から `feature/<動詞始まりの kebab-case>` の名前を作り、`develop` を fast-forward で最新にしてから切る。`develop` に未マージの `feature/*` 上や同名ブランチがある場合はそれを使う（マージ済みなら使わない。hotfix・release は扱わない） | `git`、Git Flow の開発ブランチ（`develop`。`git flow init` 済みならその設定に従う） |
 | `free-disk-space` | Mac の SSD 空き容量を増やす。開発環境（Xcode / iOS シミュレータ / Android SDK / Gradle / Kotlin Native / Rust）が溜めるキャッシュ・ビルド成果物・古い版と、ゴミ箱・ダウンロードフォルダを洗い出し、選んだものだけを削除する | macOS。ゴミ箱を空にする場合は Finder の自動化許可 |
 | `generate-gif` | 動画ファイル（`.mov` / `.mp4` など）を ffmpeg で GIF アニメーションに変換する | `ffmpeg`（`brew install ffmpeg`） |
-| `icon-replacer` | KMP / CMP プロジェクトの Android・iOS アプリアイコン、スプラッシュ、背景色を一括で差し替える。差し替え先はプロジェクトから自動検出し、承認後に上書きする（Android・iOS 単独、React Native・Flutter は対象外） | KMP / CMP プロジェクト、`python3`、Android Studio の Image Asset で生成済みの foreground |
-| `kotlin-refiner` | Kotlin コードを解析し、慣用的な Kotlin のテクニック（17 項目）を適用して改善提案・自動修正を行う | Kotlin プロジェクト |
-| `pr-create` | 現在のブランチから Pull Request を日本語で作成する。ベースブランチの自動検出、未コミット変更のコミット、push までを行う | `git`、認証済みの `gh` CLI |
-| `project-context` | 作業内容に関係するプロジェクトのルール・スキル・プロファイル設定を選び、要点をまとめる | dev-flow のプロファイル（なくても CLAUDE.md とルールで動く） |
-| `rule-update` | 開発中の知見をルール・スキルへの更新提案にまとめ（propose）、承認された提案を反映して別 commit にする（apply）。プラグイン内のファイルへの提案は反映しない | dev-flow のプロファイル |
-| `rules-reviewer` | 差分が、プロジェクトのルールファイル末尾の「判定基準（rules-reviewer）」節に準拠しているかを判定する。`--staged` で pre-commit フック用の判定マーカーを出す | ルールファイル（既定 `.claude/rules/`） |
-| `verify-build` | プロファイルの整形・lint・単体テスト・ビルドのコマンドを実行し、失敗原因を分類して返す（quick / full） | dev-flow のプロファイル |
-| `write-unit-tests` | 受け入れ条件と差分から、既存テストの書き方に合わせて単体テストを書く | dev-flow のプロファイル（なければ既存テストから推定） |
+| `replace-app-icons` | KMP / CMP プロジェクトの Android・iOS アプリアイコン、スプラッシュ、背景色を一括で差し替える。差し替え先はプロジェクトから自動検出し、承認後に上書きする（Android・iOS 単独、React Native・Flutter は対象外） | KMP / CMP プロジェクト、`python3`、Android Studio の Image Asset で生成済みの foreground |
+| `refine-kotlin` | Kotlin コードを解析し、慣用的な Kotlin のテクニック（17 項目）を適用して改善提案・自動修正を行う | Kotlin プロジェクト |
+| `create-pr` | 現在のブランチから Pull Request を日本語で作成する。ベースブランチの自動検出、未コミット変更のコミット、push までを行う | `git`、認証済みの `gh` CLI |
+| `gather-project-context` | 作業内容に関係するプロジェクトのルール・スキル・プロファイル設定を選び、要点をまとめる | feature-workflow のプロファイル（なくても CLAUDE.md とルールで動く） |
+| `update-rules` | 開発中の知見をルール・スキルへの更新提案にまとめ（propose）、承認された提案を反映して別 commit にする（apply）。プラグイン内のファイルへの提案は反映しない | feature-workflow のプロファイル |
+| `review-rules` | 差分が、プロジェクトのルールファイル末尾の「判定基準（review-rules）」節に準拠しているかを判定する。`--staged` で pre-commit フック用の判定マーカーを出す | ルールファイル（既定 `.claude/rules/`） |
+| `verify-build` | プロファイルの整形・lint・単体テスト・ビルドのコマンドを実行し、失敗原因を分類して返す（quick / full） | feature-workflow のプロファイル |
+| `write-unit-tests` | 受け入れ条件と差分から、既存テストの書き方に合わせて単体テストを書く | feature-workflow のプロファイル（なければ既存テストから推定） |
 
 ## 収録エージェント
 
-dev-flow の各工程を担うサブエージェントです。`seabat-skills:dev-flow` から起動されます（名前は `seabat-skills:<name>`）。
+feature-workflow の各工程を担うサブエージェントです。`seabat-skills:feature-workflow` から起動されます（名前は `seabat-skills:<name>`）。
 
 | エージェント | 役割 |
 |---|---|
@@ -61,27 +61,27 @@ Claude Code のセッション内からも実行できます。
 
 ```
 /commit-changes             # 変更をまとまりごとに commit する
-/seabat-skills:dev-flow     # 要件を渡して、設計〜テストをエージェントに任せて進める
-/feature-branch             # 要件を伝えて develop から feature ブランチを作る
+/seabat-skills:feature-workflow     # 要件を渡して、設計〜テストをエージェントに任せて進める
+/create-feature-branch             # 要件を伝えて develop から feature ブランチを作る
 /free-disk-space quick      # 既知のキャッシュだけを集計する簡易モード
 /free-disk-space deep       # ホーム全体まで掘り下げる DEEP モード
 /generate-gif               # 変換元の動画を指定して GIF に変換する
-/icon-replacer              # 画像 2 枚と背景色を指定してアプリアイコンを差し替える
-/kotlin-refiner             # 解析対象のファイル・ディレクトリを指定して改善提案を受ける
-/pr-create                  # 現在のブランチから PR を作成する
-/app-version-increment 1.5.0    # Android と iOS のアプリバージョンを 1.5.0 に更新して commit する
+/replace-app-icons              # 画像 2 枚と背景色を指定してアプリアイコンを差し替える
+/refine-kotlin             # 解析対象のファイル・ディレクトリを指定して改善提案を受ける
+/create-pr                  # 現在のブランチから PR を作成する
+/increment-app-version 1.5.0    # Android と iOS のアプリバージョンを 1.5.0 に更新して commit する
 ```
 
-### dev-flow の前提
+### feature-workflow の前提
 
-- プロジェクトルートに **プロファイル `.claude/dev-flow.md`** を置きます。コマンド・端末・ブランチ規則・
+- プロジェクトルートに **プロファイル `.claude/feature-workflow.md`** を置きます。コマンド・端末・ブランチ規則・
   役割ごとのスキルなど、プロジェクト固有の値はすべてここから読みます。テンプレートは
-  `plugins/seabat-skills/skills/dev-flow/profile-template.md` にあります（プロファイルがないと、
+  `plugins/seabat-skills/skills/feature-workflow/profile-template.md` にあります（プロファイルがないと、
   依存する工程を「未実施」として進めます）
-- 起動は `/seabat-skills:dev-flow [--quick] [--device <platform>] <要件>`（他に同名のスキルがなければ `/dev-flow` でも起動します）
+- 起動は `/seabat-skills:feature-workflow [--quick] [--device <platform>] <要件>`（他に同名のスキルがなければ `/feature-workflow` でも起動します）
 - `feature-designer` は context7 の MCP ツールを `mcp__context7__*` の名前で使います。context7 を `context7` という名前の
   MCP サーバーとして登録していると使えます。なければ WebFetch / WebSearch で代替します
-- pre-commit フックから `claude -p "/seabat-skills:rules-reviewer --staged"` を呼ぶ場合は、commit する**各マシンに
+- pre-commit フックから `claude -p "/seabat-skills:review-rules --staged"` を呼ぶ場合は、commit する**各マシンに
   このプラグインの導入**が必要です
 
 「変更をコミットして」「この要件で feature ブランチを作って」「ディスク容量を空けて」「この画面収録を gif にして」「PR を作成して」のような依頼でも起動します。
@@ -109,8 +109,8 @@ Gradle・Kotlin・NDK・Rust の「どの版が使われているか」をこの
 │   └── skills/<skill-name>/SKILL.md          # スキル本体
 └── tests/                                    # プラグインの検証（配布対象外。CI でも実行）
     ├── check-skills.sh                       # スキル構成の検査
-    ├── check-detect-app-versions.sh          # app-version-increment の検出スクリプトの回帰検査
-    └── check-detect-app-change.sh            # dev-flow のアプリのコードの変更の判定の回帰検査
+    ├── check-detect-app-versions.sh          # increment-app-version の検出スクリプトの回帰検査
+    └── check-detect-app-change.sh            # feature-workflow のアプリのコードの変更の判定の回帰検査
 ```
 
 `docs/expected-behavior/` にはスキルの期待動作とアサーションを置いています。
@@ -123,8 +123,8 @@ Gradle・Kotlin・NDK・Rust の「どの版が使われているか」をこの
 ```bash
 claude plugin validate plugins/seabat-skills
 bash tests/check-skills.sh
-bash tests/check-detect-app-versions.sh   # app-version-increment の検出スクリプトを変えた場合
-bash tests/check-detect-app-change.sh    # dev-flow の detect-app-change.sh を変えた場合
+bash tests/check-detect-app-versions.sh   # increment-app-version の検出スクリプトを変えた場合
+bash tests/check-detect-app-change.sh    # feature-workflow の detect-app-change.sh を変えた場合
 ```
 
 ## ライセンス
