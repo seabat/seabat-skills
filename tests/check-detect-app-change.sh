@@ -42,6 +42,10 @@ reset_repo() {
 
 reset_repo
 expect "プロファイルなし" NO_LIST 0
+mkdir -p .claude && echo old > .claude/dev-flow.md
+out=$(bash "$SCRIPT" develop 2>&1); rc=$?; total=$((total + 1))
+if [ $rc -eq 1 ] && [ "${out#ERROR:}" != "$out" ]; then echo "✔ 旧パスのプロファイルだけ"; else echo "✘ 旧パスのプロファイルだけ: rc=$rc $out"; fails=$((fails + 1)); fi
+rm .claude/dev-flow.md
 profile '<アプリの動作に関わるパス。例: `app/src/`>'
 expect "テンプレートのまま" NO_LIST 0
 profile ''

@@ -26,6 +26,10 @@ root=$(git rev-parse --show-toplevel 2>/dev/null) || fail "git リポジトリ�
 cd "$root" || fail "リポジトリのルートに移動できない"
 
 profile=.claude/feature-workflow.md
+# 旧名のプロファイルだけがある場合は、設定を読まずに進まないよう止める
+if [ ! -f "$profile" ] && [ -f .claude/dev-flow.md ]; then
+  fail "プロファイルが旧パス .claude/dev-flow.md にある。.claude/feature-workflow.md に移す"
+fi
 if [ ! -f "$profile" ]; then echo NO_LIST; exit 0; fi
 
 # 「## アプリのコード」節の「| パス |」行から、バッククォートで囲んだパスを取り出す。

@@ -34,7 +34,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
 | ルール・スキル更新 | `seabat-skills:update-rules` | スキル |
 
 プロジェクト固有の設定（コマンド・端末・ブランチ規則・役割ごとのスキル）は、プロファイル
-`.claude/feature-workflow.md`（プロジェクトルートからの相対パス）にある。**最初に読むこと。** 存在しない場合は、
+`.claude/feature-workflow.md`（プロジェクトルートからの相対パス）にある。**最初に読むこと。** 旧パス `.claude/dev-flow.md`
+だけがある場合は、移すよう伝えて止まる。どちらも存在しない場合は、
 その旨と、プロファイルのテンプレート `${CLAUDE_SKILL_DIR}/profile-template.md` の場所をユーザーに伝えたうえで、
 プロファイルに依存する工程を「未実施」として進める。
 

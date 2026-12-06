@@ -18,7 +18,8 @@ allowed-tools: Read, Glob, Grep, Bash
 
 ## ステップ1: プロファイルを読む
 
-プロジェクトの `.claude/feature-workflow.md`（プロファイル）を読む。存在しない場合は「プロファイルなし」と記録し、
+プロジェクトの `.claude/feature-workflow.md`（プロファイル）を読む。旧パス `.claude/dev-flow.md` だけがある場合は、
+移すよう伝えて止まる。どちらも存在しない場合は「プロファイルなし」と記録し、
 以降は CLAUDE.md とルールディレクトリだけで判断する（工程は止めない）。
 
 ## ステップ2: ルールの候補を集める
