@@ -3,7 +3,7 @@
 # check-detect-app-change.sh
 # dev-flow の detect-app-change.sh（アプリのコードの変更の判定）の回帰を防ぐ検査。
 # 一時ディレクトリに git リポジトリとプロファイルを作り、差分ごとの出力を確かめる。
-# リポジトリのルートで実行する: bash .github/scripts/check-detect-app-change.sh
+# リポジトリのルートで実行する: bash tests/check-detect-app-change.sh
 # =============================================================================
 set -uo pipefail
 

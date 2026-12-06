@@ -6,7 +6,7 @@
 # 一時ディレクトリにフィクスチャ（Android の build.gradle(.kts)・Xcode の project.pbxproj・
 # xcconfig・Info.plist 等）を生成し、detect-app-versions.sh の終了コードと出力、
 # --apply での書き換え結果を確かめる。
-# リポジトリのルートで実行する: bash .github/scripts/check-detect-app-versions.sh
+# リポジトリのルートで実行する: bash tests/check-detect-app-versions.sh
 # =============================================================================
 set -uo pipefail
 

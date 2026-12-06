@@ -26,12 +26,12 @@ jobs:
 
       # claude plugin validate は manifest しか見ないため、スキル本体は自前で検査する
       - name: スキルの構成を検証する
-        run: bash .github/scripts/check-skills.sh
+        run: bash tests/check-skills.sh
 
       # app-version-increment の検出スクリプトの回帰を、生成したフィクスチャで確かめる
       - name: バージョン検出スクリプトを検査する
-        run: bash .github/scripts/check-detect-app-versions.sh
+        run: bash tests/check-detect-app-versions.sh
 
       # dev-flow のアプリのコードの変更の判定スクリプトを、一時リポジトリで確かめる
       - name: アプリのコードの変更の判定スクリプトを検査する
-        run: bash .github/scripts/check-detect-app-change.sh
+        run: bash tests/check-detect-app-change.sh
