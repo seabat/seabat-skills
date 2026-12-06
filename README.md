@@ -100,16 +100,17 @@ Gradle・Kotlin・NDK・Rust の「どの版が使われているか」をこの
 ```
 .
 ├── .claude-plugin/marketplace.json           # マーケットプレース定義（name: seabat）
-├── .github/
-│   ├── scripts/check-skills.sh               # スキル構成の検査
-│   ├── scripts/check-detect-app-versions.sh      # app-version-increment の検出スクリプトの回帰検査
-│   └── workflows/validate.yml                # CI
+├── .github/workflows/validate.yml            # CI（tests/ の検査を実行する）
 ├── CLAUDE.md                                 # スキル追加時の規約
-└── plugins/seabat-skills/
-    ├── .claude-plugin/plugin.json            # プラグイン定義（name: seabat-skills）
-    ├── agents/<agent-name>.md                # サブエージェント
-    ├── docs/expected-behavior/               # スキルの期待動作の記述
-    └── skills/<skill-name>/SKILL.md          # スキル本体
+├── plugins/seabat-skills/
+│   ├── .claude-plugin/plugin.json            # プラグイン定義（name: seabat-skills）
+│   ├── agents/<agent-name>.md                # サブエージェント
+│   ├── docs/expected-behavior/               # スキルの期待動作の記述
+│   └── skills/<skill-name>/SKILL.md          # スキル本体
+└── tests/                                    # プラグインの検証（配布対象外。CI でも実行）
+    ├── check-skills.sh                       # スキル構成の検査
+    ├── check-detect-app-versions.sh          # app-version-increment の検出スクリプトの回帰検査
+    └── check-detect-app-change.sh            # dev-flow のアプリのコードの変更の判定の回帰検査
 ```
 
 `docs/expected-behavior/` にはスキルの期待動作とアサーションを置いています。
@@ -121,8 +122,9 @@ Gradle・Kotlin・NDK・Rust の「どの版が使われているか」をこの
 
 ```bash
 claude plugin validate plugins/seabat-skills
-bash .github/scripts/check-skills.sh
-bash .github/scripts/check-detect-app-versions.sh   # app-version-increment の検出スクリプトを変えた場合
+bash tests/check-skills.sh
+bash tests/check-detect-app-versions.sh   # app-version-increment の検出スクリプトを変えた場合
+bash tests/check-detect-app-change.sh    # dev-flow の detect-app-change.sh を変えた場合
 ```
 
 ## ライセンス
