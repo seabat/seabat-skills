@@ -114,13 +114,23 @@ seabat-skills プラグインの feature-workflow 一式のプロファイルの
 
 - <書式の細則・固有の注意があれば箇条書きで書く>
 
+## README 更新のきっかけ
+
+| 項目 | 値 |
+|---|---|
+| パス | <README の情報源があるパス。書き方は「アプリのコード」節と同じ。例: `.claude/`、`build.gradle.kts`> |
+
+- `seabat-skills:feature-workflow` は、反映する提案がなく、差分がどれにも当たらなければ、工程 9 で README を更新しない
+  （README に関係しない開発で、README と情報源を読み比べるだけの実行を省くため）
+- 空欄・この節がない場合は省かない（「README 更新」行があれば、毎回 README を照合する）
+
 ## 役割とスキル
 
 | 役割 | スキル | 備考 |
 |---|---|---|
 | ルール検査 | <例: `seabat-skills:review-rules`> | `--base <起点ブランチ>` を渡せる |
 | リグレッション | <リグレッションテストのスキル> | 選定モード・実行モード（記録しない指定を含む）の呼び方（`seabat-skills:feature-workflow` の「リグレッションスキルとの約束事」を満たすこと） |
-| README 更新 | <例: `seabat-skills:update-readme`（「README」節が必要）> | <実行条件。`seabat-skills:doc-updater` が /feature-workflow の工程 9 で `--no-confirm` を付けて呼ぶ> |
+| README 更新 | <例: `seabat-skills:update-readme`（「README」節が必要）> | <備考。実行条件のパスは「README 更新のきっかけ」節に書く。`seabat-skills:doc-updater` が /feature-workflow の工程 9 で `--no-confirm` を付けて呼ぶ> |
 | PR 作成 | <例: `seabat-skills:create-pr`> | ユーザーの確認後のみ |
 
 ## 更新運用

@@ -110,7 +110,8 @@ Gradle・Kotlin・NDK・Rust の「どの版が使われているか」をこの
 └── tests/                                    # プラグインの検証（配布対象外。CI でも実行）
     ├── check-skills.sh                       # スキル構成の検査
     ├── check-detect-app-versions.sh          # increment-app-version の検出スクリプトの回帰検査
-    └── check-detect-app-change.sh            # feature-workflow のアプリのコードの変更の判定の回帰検査
+    ├── check-detect-app-change.sh            # feature-workflow のアプリのコードの変更の判定の回帰検査
+    └── check-detect-readme-change.sh         # feature-workflow の README 更新のきっかけの判定の回帰検査
 ```
 
 `docs/expected-behavior/` にはスキルの期待動作とアサーションを置いています。
@@ -125,6 +126,7 @@ claude plugin validate plugins/seabat-skills
 bash tests/check-skills.sh
 bash tests/check-detect-app-versions.sh   # increment-app-version の検出スクリプトを変えた場合
 bash tests/check-detect-app-change.sh    # feature-workflow の detect-app-change.sh を変えた場合
+bash tests/check-detect-readme-change.sh # feature-workflow の detect-readme-change.sh を変えた場合
 ```
 
 ## ライセンス

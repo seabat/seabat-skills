@@ -1,6 +1,6 @@
 ---
 name: update-rules
-description: 開発中に得た知見を、プロジェクトのルール・スキル・エージェント定義への更新提案としてまとめ（propose）、承認された提案を反映して検証・別 commit する（apply）。開発エージェントが報告末尾の提案を書くとき、承認後に rule-updater エージェントが反映するときに使う。「この学びをルールに入れて」のような依頼でも起動する。
+description: 開発中に得た知見を、プロジェクトのルール・スキル・エージェント定義への更新提案としてまとめ（propose）、承認された提案を反映して検証・別 commit する（apply）。開発エージェントが報告末尾の提案を書くとき、承認後に doc-updater エージェントが反映するときに使う。「この学びをルールに入れて」のような依頼でも起動する。
 allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 ---
 
@@ -17,7 +17,7 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 | 引数 | 意味 |
 |---|---|
 | `propose` | 提案の書き方を確認し、提案を作る（開発エージェント用） |
-| `apply <提案一覧>` | 承認された提案を反映する（/feature-workflow の `seabat-skills:rule-updater` エージェント用） |
+| `apply <提案一覧>` | 承認された提案を反映する（/feature-workflow の `seabat-skills:doc-updater` エージェント用） |
 | `--base <branch>` | apply 後のルール再検査に渡す比較基準 |
 
 ---
@@ -72,8 +72,9 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 3. ルール（判定基準を持つファイル）を変更した場合は、プロファイルの「ルール検査」スキルを `--base` 付きで
    再実行し、今回の実装差分が更新後のルールにも適合することを確認する。FAIL が出たら、反映を止めて
    状況を返す（実装を直すか、ルール案を見直すかはユーザーが決める）
-4. プロファイルの「README 更新」スキルの実行条件に当たる場合は、そのスキルを実行する
-5. `seabat-skills:commit-changes` スキルで、実装とは**別の commit** にする（目的: ルール・スキル更新の反映）
+4. `seabat-skills:commit-changes` スキルで、実装とは**別の commit** にする（目的: ルール・スキル更新の反映）
+
+`seabat-skills:doc-updater` から使うときは、ここで作業を終えず、doc-updater の残りの手順（README の更新）に戻る。
 
 ### 出力
 
@@ -85,6 +86,5 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 
 - 反映しなかった提案: なし / <# と理由（例: プラグイン側で対応が必要）>
 - ルール再検査: PASS / FAIL（内容）
-- README 更新: 実施 / 対象外
 - commit: <短縮ハッシュ> <1行目>
 ```

@@ -27,7 +27,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
 | 実装 | `seabat-skills:feature-implementer` | エージェント |
 | レビュー | `seabat-skills:code-reviewer` | エージェント |
 | テスト | `seabat-skills:tester` | エージェント |
-| ルール・スキル更新の反映 | `seabat-skills:rule-updater` | エージェント |
+| ルール・スキル・README の更新 | `seabat-skills:doc-updater` | エージェント |
 | 設計書・作業メモ | `seabat-skills:write-design-doc` | スキル |
 | 起点推定・ブランチ作成 | `seabat-skills:create-feature-branch` | スキル |
 | commit | `seabat-skills:commit-changes` | スキル |
@@ -66,7 +66,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
    ↑ 4〜7 で差戻し対象があれば 3 へ（全体で最大3周）
 ★ 結果の承認
 8. commit 列の確定
-9. ルール・スキル更新の反映: seabat-skills:rule-updater（別 commit）
+9. ルール・スキル・README の更新: seabat-skills:doc-updater（別 commit）
 10. PR（確認後）
 ```
 
@@ -119,8 +119,8 @@ AskUserQuestion で次を提示して確認する（質問文だけで判断で�
 2. 設計書を `seabat-skills:commit-changes` で commit する（通常モードのみ。目的: 設計書の追加）。
    3 のルール更新の反映より前に行う（未 commit の設計書が反映の commit に巻き込まれないようにするため）
 3. 設計の承認で承認されたルール・スキル更新があれば、`seabat-skills:update-rules apply` で**実装の前に**反映する
-   （実装担当・レビュー担当がその内容に従えるようにするため）。反映は `seabat-skills:rule-updater` を起動して任せる
-   （渡すもの: 承認された提案の一覧）
+   （実装担当・レビュー担当がその内容に従えるようにするため）。反映は `seabat-skills:doc-updater` を起動して任せる
+   （渡すもの: 承認された提案の一覧、README 更新「しない」。README はブランチの最終状態に対して工程 9 で1回だけ更新する）
 
 ### commit の方針（工程 2 の設計書・ルール反映の commit を含め、以降のすべての commit に適用）
 
@@ -264,11 +264,27 @@ commit は各工程で済んでいる。ここでは次を確認する。
 結果の承認で「推奨の指摘に対応する」が選ばれた場合は、実装担当に戻して原因の commit に統合させ、4 以降を再実行する（工程 6・7 の始め方は「差戻しの判断」節に従う）。
 実装担当には、選ばれた指摘の一覧に加えて「結果の承認で対応を選ばれた推奨指摘である（必須でなくても直す対象。差戻しの周回数には数えない）」旨を伝える。
 
-## 9. ルール・スキル更新の反映
+## 9. ルール・スキル・README の更新
 
-結果の承認で選ばれた提案を、`seabat-skills:rule-updater` を起動して反映させる（内部で `seabat-skills:update-rules apply` を使い、別 commit にする）。
-渡すもの: 選ばれた提案の一覧、起点ブランチ（`--base` 用）。
+`seabat-skills:doc-updater` を起動して、結果の承認で選ばれた提案を反映させ（内部で `seabat-skills:update-rules apply` を使う）、
+README を更新させる（プロファイルの「README 更新」スキルを使う）。どちらも実装とは別の commit になる。
+渡すもの: 選ばれた提案の一覧、起点ブランチ（`--base` 用）、README 更新「する / しない」（下記）。
 
+起動する前に、同梱のスクリプトで、差分がプロファイルの「README 更新のきっかけ」節のパスに触れるかを判定する。
+照合はスクリプトに任せ、自分で差分を見て判断しない。
+
+```bash
+bash "${CLAUDE_SKILL_DIR}/scripts/detect-readme-change.sh" <起点>
+```
+
+| 状況 | 扱い |
+|---|---|
+| プロファイルに「README 更新」行がない | 選ばれた提案があれば README 更新「しない」で起動し、なければ起動しない |
+| 選ばれた提案がある | README 更新「する」で起動する（反映する提案が README の情報源を変えうるため、判定の結果によらない） |
+| 選ばれた提案がなく、出力の1行目が `NO_README_CHANGE` | 起動しない。「README 更新: 未実施（きっかけのパスの変更なし）」と報告する |
+| 選ばれた提案がなく、出力の1行目が `README_CHANGED` / `NO_LIST`（一覧がない） / `ERROR: …` | README 更新「する」で起動する（`ERROR` は理由を報告する） |
+
+- README の更新はブランチの最終状態に対して1回だけ行う
 - 返答に「反映しなかった提案」やルール再検査の FAIL があれば、AskUserQuestion で対応（提案を直して再反映 /
   実装へ戻す / 反映を見送る）を選んでもらう
 
