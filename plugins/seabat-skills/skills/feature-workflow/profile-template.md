@@ -104,13 +104,23 @@ seabat-skills プラグインの feature-workflow 一式のプロファイルの
 |---|---|
 | `/code-review` のレベル | <例: `medium`（省略時の既定。差戻し2周目以降は1段下げる）> |
 
+## README
+
+`seabat-skills:update-readme` が読む。README ごとに、管轄するセクションと情報源を書く。表にないセクションは更新しない。
+
+| README | 管轄するセクション | 情報源 |
+|---|---|---|
+| <例: `README.md`> | <例: 「技術スタック」「開発環境」> | <例: 依存の定義ファイル、ビルド設定> |
+
+- <書式の細則・固有の注意があれば箇条書きで書く>
+
 ## 役割とスキル
 
 | 役割 | スキル | 備考 |
 |---|---|---|
 | ルール検査 | <例: `seabat-skills:review-rules`> | `--base <起点ブランチ>` を渡せる |
 | リグレッション | <リグレッションテストのスキル> | 選定モード・実行モード（記録しない指定を含む）の呼び方（`seabat-skills:feature-workflow` の「リグレッションスキルとの約束事」を満たすこと） |
-| README 更新 | <README を更新するスキル> | <実行条件> |
+| README 更新 | <例: `seabat-skills:update-readme`（「README」節が必要）> | <実行条件。`seabat-skills:doc-updater` が /feature-workflow の工程 9 で `--no-confirm` を付けて呼ぶ> |
 | PR 作成 | <例: `seabat-skills:create-pr`> | ユーザーの確認後のみ |
 
 ## 更新運用
