@@ -18,7 +18,8 @@ Claude Code には**プラグイン**としてインストールする（marketp
 2. `claude plugin validate plugins/seabat-skills` で manifest を検証する
 3. `bash tests/check-skills.sh` でスキル本体を検証する
    （`increment-app-version` の検出スクリプトを変えたら `bash tests/check-detect-app-versions.sh`、
-   feature-workflow の `detect-app-change.sh` を変えたら `bash tests/check-detect-app-change.sh` も実行する）
+   feature-workflow の `detect-app-change.sh` を変えたら `bash tests/check-detect-app-change.sh`、
+   `detect-readme-change.sh` を変えたら `bash tests/check-detect-readme-change.sh` も実行する）
 4. `claude plugin details seabat-skills@seabat` でスキル・エージェントが列挙されるか確認する
 5. 実際に `/<skill-name>` で呼び出して動作確認する
 6. `plugin.json` の `version` を上げる（main 追従運用なのでタグは打たない）
@@ -118,6 +119,12 @@ bash tests/check-skills.sh
 
 # increment-app-version の検出スクリプトの回帰検査（一時ディレクトリにフィクスチャを生成して確かめる）
 bash tests/check-detect-app-versions.sh
+
+# feature-workflow のユーザー向け報告の形の検査スクリプトの回帰検査（エージェント定義の雛形との一致も確かめる）
+bash tests/check-user-report.sh
+
+# feature-workflow の README 更新のきっかけの判定スクリプトの回帰検査（一時リポジトリで確かめる）
+bash tests/check-detect-readme-change.sh
 
 # 手元での動作確認（ローカル clone をマーケットプレースとして登録済みの場合）
 claude plugin details seabat-skills@seabat

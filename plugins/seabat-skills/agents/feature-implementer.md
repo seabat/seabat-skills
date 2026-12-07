@@ -53,5 +53,8 @@ model: opus
 - （差戻し時）対応した指摘: <ID と対応内容>、対応しなかった指摘: <ID と理由>
 
 ## ルール・スキル更新の提案
-なし / <seabat-skills:update-rules の提案形式>
+（提案があれば `seabat-skills:update-rules` の提案形式の表をここに置き、下のブロックの「なし」を提案-n の項目に置き換える。提案がなくてもブロックは省かない）
+<!-- user-report:proposal -->
+なし
+<!-- /user-report -->
 ```
