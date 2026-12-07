@@ -35,3 +35,7 @@ jobs:
       # feature-workflow のアプリのコードの変更の判定スクリプトを、一時リポジトリで確かめる
       - name: アプリのコードの変更の判定スクリプトを検査する
         run: bash tests/check-detect-app-change.sh
+
+      # feature-workflow の README 更新のきっかけの判定スクリプトを、一時リポジトリで確かめる
+      - name: README 更新のきっかけの判定スクリプトを検査する
+        run: bash tests/check-detect-readme-change.sh

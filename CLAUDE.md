@@ -18,7 +18,8 @@ Claude Code には**プラグイン**としてインストールする（marketp
 2. `claude plugin validate plugins/seabat-skills` で manifest を検証する
 3. `bash tests/check-skills.sh` でスキル本体を検証する
    （`increment-app-version` の検出スクリプトを変えたら `bash tests/check-detect-app-versions.sh`、
-   feature-workflow の `detect-app-change.sh` を変えたら `bash tests/check-detect-app-change.sh` も実行する）
+   feature-workflow の `detect-app-change.sh` を変えたら `bash tests/check-detect-app-change.sh`、
+   `detect-readme-change.sh` を変えたら `bash tests/check-detect-readme-change.sh` も実行する）
 4. `claude plugin details seabat-skills@seabat` でスキル・エージェントが列挙されるか確認する
 5. 実際に `/<skill-name>` で呼び出して動作確認する
 6. `plugin.json` の `version` を上げる（main 追従運用なのでタグは打たない）
@@ -48,6 +49,7 @@ Claude Code には**プラグイン**としてインストールする（marketp
 - frontmatter が解析できないと全フィールドが無視される（`description` も既定の文言になる）。
   `claude plugin validate plugins/seabat-skills` で検出できる
 - `tools` に MCP ツールを書く場合、その名前は利用者の MCP サーバー登録名に依存する（README に前提を書く）
+- エージェント・スキルを改名したら、プラグイン内の参照（feature-workflow の参照表・他のスキルの description・README）と、利用者の README の記述が古くなる。`grep -rn '<旧名>'` で残りがないことを確かめる
 
 ### プラグイン内の相互参照
 
@@ -74,6 +76,13 @@ Claude Code には**プラグイン**としてインストールする（marketp
 - スキル内のスクリプトは **`"${CLAUDE_SKILL_DIR}/scripts/<name>.sh"`** で参照する
 - **`~/.claude/skills/...` の絶対パスを書いてはならない**。
   プラグインとして配布するとそのパスには存在せず、動かなくなる
+
+### スクリプトの書き方
+
+- awk・grep・sed のブラケット式（`[...]`）に全角文字を入れない。半角と全角のどちらも受けるときは `(:|：)` のような選択で書く
+  （バイト単位で動く awk（mawk・`LC_ALL=C`）では、全角文字のバイトが他の文字の一部と一致して誤るため）
+- bash で `${var…}` の直後に全角文字を続けない（`$kind）` は全角文字までが変数名とみなされ、`set -u` で止まる。`${kind}）` と書く）
+- 日本語を扱うスクリプトの検査は、通常のロケールと `LC_ALL=C` の両方で回す
 
 ### 公開リポジトリとして書いてはならないもの
 
@@ -117,6 +126,12 @@ bash tests/check-skills.sh
 
 # increment-app-version の検出スクリプトの回帰検査（一時ディレクトリにフィクスチャを生成して確かめる）
 bash tests/check-detect-app-versions.sh
+
+# feature-workflow のユーザー向け報告の形の検査スクリプトの回帰検査（エージェント定義の雛形との一致も確かめる）
+bash tests/check-user-report.sh
+
+# feature-workflow の README 更新のきっかけの判定スクリプトの回帰検査（一時リポジトリで確かめる）
+bash tests/check-detect-readme-change.sh
 
 # 手元での動作確認（ローカル clone をマーケットプレースとして登録済みの場合）
 claude plugin details seabat-skills@seabat

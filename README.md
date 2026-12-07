@@ -26,6 +26,7 @@ Claude Code には**プラグイン**としてインストールできます。
 | `review-rules` | 差分が、プロジェクトのルールファイル末尾の「判定基準（review-rules）」節に準拠しているかを判定する。`--staged` で pre-commit フック用の判定マーカーを出す | ルールファイル（既定 `.claude/rules/`） |
 | `verify-build` | プロファイルの整形・lint・単体テスト・ビルドのコマンドを実行し、失敗原因を分類して返す（quick / full） | feature-workflow のプロファイル |
 | `write-unit-tests` | 受け入れ条件と差分から、既存テストの書き方に合わせて単体テストを書く | feature-workflow のプロファイル（なければ既存テストから推定） |
+| `update-readme` | プロファイルの「README」節に定義された README ごとの管轄セクションと情報源を読み、README のずれている箇所だけを直す。`--no-confirm` で確認を省く | feature-workflow のプロファイルの「README」節 |
 
 ## 収録エージェント
 
@@ -37,7 +38,7 @@ feature-workflow の各工程を担うサブエージェントです。`seabat-s
 | `feature-implementer` | 承認済みの設計に沿って実装し、変更のまとまりごとに commit する。差戻しの修正も行う |
 | `code-reviewer` | 設計書との照合・プロジェクトのルール・言語特有の落とし穴・`/code-review` の観点でレビューし、必須 / 推奨の指摘を返す |
 | `tester` | 単体テスト・受け入れテスト・リグレッションテストを行う。プロダクションコードは修正しない |
-| `rule-updater` | 承認されたルール・スキルの更新提案を反映し、別 commit にする |
+| `doc-updater` | 承認されたルール・スキルの更新提案の反映と README の更新を行い、それぞれ別 commit にする |
 
 ## インストール
 
@@ -78,6 +79,9 @@ Claude Code のセッション内からも実行できます。
   役割ごとのスキルなど、プロジェクト固有の値はすべてここから読みます。テンプレートは
   `plugins/seabat-skills/skills/feature-workflow/profile-template.md` にあります（プロファイルがないと、
   依存する工程を「未実施」として進めます）
+- README の更新は、工程 9 で `doc-updater` がプロファイルの「README 更新」スキルを `--no-confirm` を付けて呼び、ブランチの最終状態に対して
+  1回だけ行います（2.1.0 から。それまでは実装担当と反映担当がそれぞれ更新していました）。自前の README 更新スキルを指定する場合、
+  `--no-confirm` を解釈しないスキルは確認を求めて止まることがあります
 - 起動は `/seabat-skills:feature-workflow [--quick] [--device <platform>] <要件>`（他に同名のスキルがなければ `/feature-workflow` でも起動します）
 - `feature-designer` は context7 の MCP ツールを `mcp__context7__*` の名前で使います。context7 を `context7` という名前の
   MCP サーバーとして登録していると使えます。なければ WebFetch / WebSearch で代替します
@@ -110,7 +114,8 @@ Gradle・Kotlin・NDK・Rust の「どの版が使われているか」をこの
 └── tests/                                    # プラグインの検証（配布対象外。CI でも実行）
     ├── check-skills.sh                       # スキル構成の検査
     ├── check-detect-app-versions.sh          # increment-app-version の検出スクリプトの回帰検査
-    └── check-detect-app-change.sh            # feature-workflow のアプリのコードの変更の判定の回帰検査
+    ├── check-detect-app-change.sh            # feature-workflow のアプリのコードの変更の判定の回帰検査
+    └── check-detect-readme-change.sh         # feature-workflow の README 更新のきっかけの判定の回帰検査
 ```
 
 `docs/expected-behavior/` にはスキルの期待動作とアサーションを置いています。
@@ -125,6 +130,7 @@ claude plugin validate plugins/seabat-skills
 bash tests/check-skills.sh
 bash tests/check-detect-app-versions.sh   # increment-app-version の検出スクリプトを変えた場合
 bash tests/check-detect-app-change.sh    # feature-workflow の detect-app-change.sh を変えた場合
+bash tests/check-detect-readme-change.sh # feature-workflow の detect-readme-change.sh を変えた場合
 ```
 
 ## ライセンス

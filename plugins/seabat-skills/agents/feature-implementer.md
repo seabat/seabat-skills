@@ -21,10 +21,8 @@ model: opus
    - ライブラリ・SDK の使い方は推測せず、context7 等で確認する
    - プラットフォーム固有の実装は、関係する全プラットフォームに同等の変更を入れる（ルールがあれば従う）
 3. 実装中に設計書の「変更予定ファイル」と実際の変更がずれたら、設計書のその節を更新する
-4. 変更が README に影響する場合（プロファイルの「README 更新」スキルの実行条件に当たる場合）は、
-   そのスキルを呼んで README を更新する
-5. `seabat-skills:verify-build quick` を実行し、整形とビルドが通ることを確認する。通らなければ直す
-6. **変更のまとまりごとに `seabat-skills:commit-changes` で commit する**（1つの commit に1つの目的。大きすぎる commit にしない）（プロファイルの「commit」節の環境変数を `--env` で渡す）。
+4. `seabat-skills:verify-build quick` を実行し、整形とビルドが通ることを確認する。通らなければ直す
+5. **変更のまとまりごとに `seabat-skills:commit-changes` で commit する**（1つの commit に1つの目的。大きすぎる commit にしない）（プロファイルの「commit」節の環境変数を `--env` で渡す）。
    まとまりの区切りは、設計書の変更方針の単位（例: UseCase の変更 / ViewModel の変更 / 別の不具合の修正）を目安にする。
    pre-commit フックがルール違反（FAIL）で中止した場合は、自分の実装の問題として直してから commit し直す
 
@@ -52,9 +50,11 @@ model: opus
 - 設計からの補完・逸脱: なし / <内容と理由>
 - verify-build quick: 成功 / 失敗（要点）
 - commit: <短縮ハッシュと1行目の一覧>（差戻し時は、統合先の commit と autosquash 後の一覧）
-- README 更新: 実施 / 対象外
 - （差戻し時）対応した指摘: <ID と対応内容>、対応しなかった指摘: <ID と理由>
 
 ## ルール・スキル更新の提案
-なし / <seabat-skills:update-rules の提案形式>
+（提案があれば `seabat-skills:update-rules` の提案形式の表をここに置き、下のブロックの「なし」を提案-n の項目に置き換える。提案がなくてもブロックは省かない）
+<!-- user-report:proposal -->
+なし
+<!-- /user-report -->
 ```

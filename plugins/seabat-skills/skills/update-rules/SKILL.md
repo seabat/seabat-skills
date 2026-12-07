@@ -1,6 +1,6 @@
 ---
 name: update-rules
-description: 開発中に得た知見を、プロジェクトのルール・スキル・エージェント定義への更新提案としてまとめ（propose）、承認された提案を反映して検証・別 commit する（apply）。開発エージェントが報告末尾の提案を書くとき、承認後に rule-updater エージェントが反映するときに使う。「この学びをルールに入れて」のような依頼でも起動する。
+description: 開発中に得た知見を、プロジェクトのルール・スキル・エージェント定義への更新提案としてまとめ（propose）、承認された提案を反映して検証・別 commit する（apply）。開発エージェントが報告末尾の提案を書くとき、承認後に doc-updater エージェントが反映するときに使う。「この学びをルールに入れて」のような依頼でも起動する。
 allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 ---
 
@@ -17,7 +17,7 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 | 引数 | 意味 |
 |---|---|
 | `propose` | 提案の書き方を確認し、提案を作る（開発エージェント用） |
-| `apply <提案一覧>` | 承認された提案を反映する（/feature-workflow の `seabat-skills:rule-updater` エージェント用） |
+| `apply <提案一覧>` | 承認された提案を反映する（/feature-workflow の `seabat-skills:doc-updater` エージェント用） |
 | `--base <branch>` | apply 後のルール再検査に渡す比較基準 |
 
 ---
@@ -44,7 +44,18 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 | # | 対象ファイル | 区分 | 変更案 | 根拠 |
 |---|---|---|---|---|
 | 1 | <ルールディレクトリ>/<ファイル>.md | 承認要 | チェック項目を追加: <チェック対象ファイル / 確認項目の要旨> | 差戻し2周目で修正した <バグ> が同じ型で再発しうる |
+
+<!-- user-report:proposal -->
+### 提案-1 <提案の名前>
+- 対象: <ファイルと区分>
+- 変更内容: <何をどう変えるか>
+- 理由: <何が起きたから、何を防ぐために変えるのか>
+<!-- /user-report -->
 ```
+
+- `user-report:proposal` のブロックには表のすべての提案を項目にする（提案がなければ表の代わりに「なし」と書き、
+  ブロックにも「なし」と書く）。呼び出し元（feature-workflow）はこのブロックをユーザーにそのまま表示して、
+  反映するかを選んでもらう。ユーザーは開発中のやり取りを見ていないため、指摘やテストの ID に頼らず、ブロックだけを読んで分かる文で書く
 
 - 「区分」はプロファイルの更新運用に従う（直接更新可 / 承認要）。直接更新してよいものは、提案せず
   その場で更新し、報告に記すだけでよい
@@ -72,8 +83,9 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 3. ルール（判定基準を持つファイル）を変更した場合は、プロファイルの「ルール検査」スキルを `--base` 付きで
    再実行し、今回の実装差分が更新後のルールにも適合することを確認する。FAIL が出たら、反映を止めて
    状況を返す（実装を直すか、ルール案を見直すかはユーザーが決める）
-4. プロファイルの「README 更新」スキルの実行条件に当たる場合は、そのスキルを実行する
-5. `seabat-skills:commit-changes` スキルで、実装とは**別の commit** にする（目的: ルール・スキル更新の反映）
+4. `seabat-skills:commit-changes` スキルで、実装とは**別の commit** にする（目的: ルール・スキル更新の反映）
+
+`seabat-skills:doc-updater` から使うときは、ここで作業を終えず、doc-updater の残りの手順（README の更新）に戻る。
 
 ### 出力
 
@@ -85,6 +97,5 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 
 - 反映しなかった提案: なし / <# と理由（例: プラグイン側で対応が必要）>
 - ルール再検査: PASS / FAIL（内容）
-- README 更新: 実施 / 対象外
 - commit: <短縮ハッシュ> <1行目>
 ```
