@@ -55,7 +55,9 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent, ToolSearch
   → 理由と、ひな形（`seabat-skills:feature-workflow` スキルに同梱の `profile-template.md`）の「リグレッション」節を案内する
 - 「プラットフォーム」節に `android` と `ios` の両方の行がない → 本スキルが Android と iOS の両方を持つアプリ向けであることを伝える
 - 引数のプラットフォームが `android` / `ios` 以外
-- テストケース集に、対象プラットフォームの表の見出し（`## Android` / `## iOS`）がない
+- 「リグレッション」節のテストケース集のパスにファイルがない
+  → ひな形 `${CLAUDE_SKILL_DIR}/test-cases-template.md` の場所を示し、そのパスへコピーしてから実行し直すよう案内する（自分では作らない）
+- テストケース集に、対象プラットフォームの表の見出し（`## Android` / `## iOS`）がない（書き方はひな形を案内する）
 
 ---
 
@@ -80,7 +82,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent, ToolSearch
 1. テストケース集を読み込む
 2. 「リグレッション」節の**画面と機能の情報源**から、対象プラットフォームの画面構成・画面遷移・機能を確認する
 3. テストケース集に記載済みの No. が対応する機能と突き合わせ、新規画面・新規 CRUD 機能で対応する
-   ケースがなければ、既存の表記（No. / 目的 / 手順 / 期待 / 結果）に倣って追加する。既存ケースの
+   ケースがなければ、既存の表記（No. / 目的 / 手順 / 期待 / 結果。書き方の決まりは `${CLAUDE_SKILL_DIR}/test-cases-template.md`）に倣って追加する。既存ケースの
    手順が実装と乖離していれば更新する
    - `--design` で設計書が渡された場合は、その「受け入れテスト」節のケースのうち、**今後もデグレ確認すべき
      もの**（新規画面・新規 CRUD など、機能の中核を確かめるケース）を新しい No. として追加する。

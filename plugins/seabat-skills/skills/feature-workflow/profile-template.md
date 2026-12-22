@@ -94,7 +94,7 @@ seabat-skills プラグインの feature-workflow 一式のプロファイルの
 
 | 項目 | 値 |
 |---|---|
-| テストケース集 | <例: `.claude/testing/regression-test-cases.md`。`## Android` / `## iOS` の表を持つ。結果の記録先でもある。「更新運用」の直接更新してよい対象に入れる> |
+| テストケース集 | <例: `.claude/testing/regression-test-cases.md`。`## Android` / `## iOS` の表を持つ。結果の記録先でもある。「更新運用」の直接更新してよい対象に入れる。初めて作るときは `seabat-skills:verify-regression` スキルに同梱の `test-cases-template.md` をコピーする> |
 | 画面と機能の情報源 | <例: 画面の実装ファイルの場所、操作スキルの手順書（画面遷移マップ）> |
 | 再発防止チェック | <例: 過去のデグレの再発防止ルールのファイルと、チェックの見出しの形式。なければ空欄> |
 
