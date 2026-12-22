@@ -15,6 +15,7 @@ Claude Code には**プラグイン**としてインストールする（marketp
 ## スキル追加・修正の手順
 
 1. `plugins/seabat-skills/skills/<skill-name>/SKILL.md` を作る（エージェントは `plugins/seabat-skills/agents/<agent-name>.md`）
+   あわせて `docs/skills-and-agents.md` の表に行を足す（説明・前提・使い方の唯一の置き場所。README には一覧を書かない）
 2. `claude plugin validate plugins/seabat-skills` で manifest を検証する
 3. `bash tests/check-skills.sh` でスキル本体を検証する
    （`increment-app-version` の検出スクリプトを変えたら `bash tests/check-detect-app-versions.sh`、
@@ -49,7 +50,7 @@ Claude Code には**プラグイン**としてインストールする（marketp
 - frontmatter が解析できないと全フィールドが無視される（`description` も既定の文言になる）。
   `claude plugin validate plugins/seabat-skills` で検出できる
 - `tools` に MCP ツールを書く場合、その名前は利用者の MCP サーバー登録名に依存する（README に前提を書く）
-- エージェント・スキルを改名したら、プラグイン内の参照（feature-workflow の参照表・他のスキルの description・README）と、利用者の README の記述が古くなる。`grep -rn '<旧名>'` で残りがないことを確かめる
+- エージェント・スキルを改名したら、プラグイン内の参照（feature-workflow の参照表・他のスキルの description・`docs/skills-and-agents.md`）と、利用者の README の記述が古くなる。`grep -rn '<旧名>'` で残りがないことを確かめる
 
 ### プラグイン内の相互参照
 

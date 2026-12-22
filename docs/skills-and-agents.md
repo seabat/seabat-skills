@@ -1,39 +1,69 @@
-# スキル・エージェントの詳細
+# スキル・エージェント
 
-[README](../README.md) の「収録スキル」「収録エージェント」の表を詳しくした説明です。
-プロジェクト固有の値（コマンド・端末・ブランチ規則・役割ごとのスキル・`/code-review` のレベル）は、各プロジェクトの
-プロファイル `.claude/feature-workflow.md` に書き、スキル・エージェントはそこから読みます
-（テンプレートは `plugins/seabat-skills/skills/feature-workflow/profile-template.md`）。
+seabat-skills プラグインに収録しているスキル・エージェントの説明と使い方です。インストールは [README](../README.md) を参照してください。
 
-名前はプラグインの名前空間付きで `seabat-skills:<name>` になります。
+名前はプラグインの名前空間付きで `seabat-skills:<name>` になります。他に同名のスキルがなければ、名前空間なしの `/<name>` でも起動します。
+
+## 使い方
+
+スキル名をスラッシュコマンドとして呼び出すか、依頼の内容から自動で起動します。
+
+```
+/commit-changes             # 変更をまとまりごとに commit する
+/seabat-skills:feature-workflow     # 要件を渡して、設計〜テストをエージェントに任せて進める
+/create-feature-branch             # 要件を伝えて develop から feature ブランチを作る
+/free-disk-space quick      # 既知のキャッシュだけを集計する簡易モード
+/free-disk-space deep       # ホーム全体まで掘り下げる DEEP モード
+/generate-gif               # 変換元の動画を指定して GIF に変換する
+/replace-app-icons              # 画像 2 枚と背景色を指定してアプリアイコンを差し替える
+/refine-kotlin             # 解析対象のファイル・ディレクトリを指定して改善提案を受ける
+/create-pr                  # 現在のブランチから PR を作成する
+/create-pr-to-release       # バージョン確認・リリースノート作成のうえ release ブランチへ PR を作成する
+/increment-app-version 1.5.0    # Android と iOS のアプリバージョンを 1.5.0 に更新して commit する
+```
+
+「変更をコミットして」「この要件で feature ブランチを作って」「ディスク容量を空けて」「この画面収録を gif にして」「PR を作成して」のような依頼でも起動します。
 
 ## スキル
 
+「プロファイル」は、各プロジェクトのルートに置く feature-workflow のプロファイル `.claude/feature-workflow.md` のことです（[feature-workflow の前提](#feature-workflow-の前提)）。
+
 ### feature-workflow と開発エージェントが使うスキル
 
-| スキル | 説明 |
-|---|---|
-| `/seabat-skills:feature-workflow` | 要件を受け取り、設計・実装・レビュー・テストの各工程を開発エージェントに任せて進める進行役（承認は設計後と結果確認の2回。commit は各工程で変更のまとまりごとに作られる）。使い方: `/seabat-skills:feature-workflow [--quick] [--device <platform>] <要件>`（同名のスキルがなければ `/feature-workflow` でも起動する）。`--quick` は設計書を作らず作業メモで進め、リグレッションテストも省略する軽量モード。差戻しは必須指摘・テスト失敗のみ最大3周。モデルからは自動起動しない |
-| `seabat-skills:write-design-doc` | 設計書（置き場所・ファイル名はプロファイルの「設計書」節）または作業メモを、受け入れ条件（`AC-n`・検証タグ `[単体]`/`[端末]`）中心の決まった形式で作成する |
-| `seabat-skills:gather-project-context` | 作業内容に関係するルール・スキル・プロファイル設定を、CLAUDE.md の索引とルールの判定基準から動的に選び、要点を返す。開発エージェントが作業開始時に呼ぶ |
-| `seabat-skills:verify-build` | プロファイルに定義された整形・lint・単体テスト・ビルドのコマンドを実行し、ログを要約して失敗原因を分類する（`quick`: 実装者の引き渡し前 / `full`: テスト工程） |
-| `seabat-skills:write-unit-tests` | 既存テストの書き方を読み取って合わせ、受け入れ条件（`[単体]`）と差分から単体テストを追加し、受け入れ条件との対応表を作る |
-| `seabat-skills:verify-acceptance` | 受け入れ条件から受け入れテストケース（目的・手順・期待）を作成し（`create`）、プロファイルの操作スキルを使って端末で実行・記録する（`run`）。テストデータにはプロファイルの接頭辞を付け、終了時にそれだけを削除する |
-| `seabat-skills:update-rules` | 開発中に得た知見をルール・スキルへの更新提案としてまとめ（`propose`）、承認された提案を既存の書式に合わせて反映し、別 commit にする（`apply`）。プラグインのスキル・エージェントへの提案は反映せず、seabat-skills 側で別途対応する |
-| `seabat-skills:update-readme` | プロファイルの「README」節に定義された README ごとの管轄セクションと情報源を読み、ずれている箇所だけを直す。プロファイルの「README 更新のきっかけ」節のパスのファイルを変えたときや、依頼されたときに使う。`/feature-workflow` の中では工程 9 の `seabat-skills:doc-updater` が `--no-confirm` で呼ぶ |
-| `seabat-skills:review-rules` | プロジェクトのルール（既定 `.claude/rules/`）の全ルールに現在の差分が準拠しているかを、各ルールの「判定基準（review-rules）」節に従ってレビューする（判定は差分の追加・変更行のみ。必須は FAIL、推奨は WARN）。指摘・修正案の提示のみ行う。pre-commit フックから `--staged` で呼べるほか、`seabat-skills:code-reviewer` からも呼ばれる |
-| `seabat-skills:create-feature-branch`・`commit-changes`・`create-pr` | Git Flow の feature ブランチの作成・変更のまとまりごとの commit・PR 作成（`/feature-workflow` から使う）。commit メッセージの形式は `commit-changes` が commit ルール（なければリポジトリの前例）から決める |
+| スキル | 説明 | 前提 |
+|---|---|---|
+| `/seabat-skills:feature-workflow` | 要件を受け取り、設計・実装・レビュー・テストの各工程を開発エージェントに任せて進める進行役（承認は設計後と結果確認の2回。commit は各工程で変更のまとまりごとに作られる）。使い方: `/seabat-skills:feature-workflow [--quick] [--device <platform>] <要件>`。`--quick` は設計書を作らず作業メモで進め、リグレッションテストも省略する軽量モード。差戻しは必須指摘・テスト失敗のみ最大3周。モデルからは自動起動しない | プロファイル |
+| `seabat-skills:write-design-doc` | 設計書（置き場所・ファイル名はプロファイルの「設計書」節）または小さな修正向けの作業メモを、受け入れ条件（`AC-n`・検証タグ `[単体]`/`[端末]`）中心の決まった形式で作成する | プロファイル |
+| `seabat-skills:gather-project-context` | 作業内容に関係するルール・スキル・プロファイル設定を、CLAUDE.md の索引とルールの判定基準から動的に選び、要点を返す。開発エージェントが作業開始時に呼ぶ | プロファイル（なくても CLAUDE.md とルールで動く） |
+| `seabat-skills:verify-build` | プロファイルに定義された整形・lint・単体テスト・ビルドのコマンドを実行し、ログを要約して失敗原因を分類する（`quick`: 実装者の引き渡し前 / `full`: テスト工程） | プロファイル |
+| `seabat-skills:write-unit-tests` | 既存テストの書き方を読み取って合わせ、受け入れ条件（`[単体]`）と差分から単体テストを追加し、受け入れ条件との対応表を作る | プロファイル（なければ既存テストから推定） |
+| `seabat-skills:verify-acceptance` | 受け入れ条件から受け入れテストケース（目的・手順・期待）を作成し（`create`）、プロファイルの操作スキルを使って端末・実行環境で実行・記録する（`run`）。テストデータにはプロファイルの接頭辞を付け、終了時にそれだけを削除する | プロファイル |
+| `seabat-skills:update-rules` | 開発中に得た知見をルール・スキルへの更新提案としてまとめ（`propose`）、承認された提案を既存の書式に合わせて反映し、別 commit にする（`apply`）。プラグインのスキル・エージェントへの提案は反映せず、seabat-skills 側で別途対応する | プロファイル |
+| `seabat-skills:update-readme` | プロファイルの「README」節に定義された README ごとの管轄セクションと情報源を読み、ずれている箇所だけを直す。プロファイルの「README 更新のきっかけ」節のパスのファイルを変えたときや、依頼されたときに使う。`/feature-workflow` の中では工程 9 の `seabat-skills:doc-updater` が `--no-confirm` で呼ぶ | プロファイルの「README」節 |
+| `seabat-skills:review-rules` | プロジェクトのルール（既定 `.claude/rules/`）の全ルールに現在の差分が準拠しているかを、各ルールの末尾の「判定基準（review-rules）」節に従ってレビューする（判定は差分の追加・変更行のみ。必須は FAIL、推奨は WARN）。指摘・修正案の提示のみ行う。`--staged` で pre-commit フック用の判定マーカーを出す。`seabat-skills:code-reviewer` からも呼ばれる | ルールファイル（既定 `.claude/rules/`） |
+| `seabat-skills:create-feature-branch` | Git Flow の feature ブランチを作る。要件から `feature/<動詞始まりの kebab-case>` の名前を作り、`develop` を fast-forward で最新にしてから切る。`develop` に未マージの `feature/*` 上や同名ブランチがある場合はそれを使う（マージ済みなら使わない。hotfix・release は扱わない） | `git`、Git Flow の開発ブランチ（`develop`。`git flow init` 済みならその設定に従う） |
+| `seabat-skills:commit-changes` | 変更をまとまりごとの小さな commit にする。メッセージの形式は commit ルール（CLAUDE.md・CONTRIBUTING.md・`.claude/rules/` 等）を優先し、なければ直近の git log に合わせる。修正を原因の commit に統合する fixup / autosquash、pre-commit フックによる中止（自動整形・FAIL）にも対応する | `git`（autosquash の非対話実行は Git 2.44 以降） |
+| `seabat-skills:create-pr` | 現在のブランチから Pull Request を日本語で作成する。ベースブランチの自動検出、未コミット変更のコミット、push までを行う | `git`、認証済みの `gh` CLI |
 
 ### リリースに使うスキル
 
-| スキル | 説明 |
-|---|---|
-| `/seabat-skills:increment-app-version` | KMP / CMP プロジェクトの Android（`versionCode` / `versionName`）と iOS（`CURRENT_PROJECT_VERSION` / `MARKETING_VERSION`）のアプリバージョンを同じ値に更新し、対象ファイルだけを commit する。対象はプロジェクトから自動検出し、対象ファイルにあるバージョンの記載はすべて同じ値に揃える。引数なしならマイナー +1 の案を示す。push・PR は行わない。バージョン更新の依頼か `/seabat-skills:create-pr-to-release` から起動する（バージョン更新を求められていない作業の途中では起動しない） |
-| `/seabat-skills:create-pr-to-release` | Git Flow のリリース準備。本番ブランチとアプリバージョンを比べ、上げていなければ `seabat-skills:increment-app-version` で上げる。前回リリースからの差分でストア向けリリースノートを作り、前回分と同じ場所に保存して commit する（前回分が見つからなければ保存先を尋ねる）。マージ先の release ブランチを実行者に確認してから push し、PR を作る（push・PR の前に確認する） |
+| スキル | 説明 | 前提 |
+|---|---|---|
+| `/seabat-skills:increment-app-version` | KMP / CMP プロジェクトの Android（`versionCode` / `versionName`）と iOS（`CURRENT_PROJECT_VERSION` / `MARKETING_VERSION`）のアプリバージョンを同じ値に更新し、対象ファイルだけを commit する。対象はプロジェクトから自動検出し、対象ファイルにあるバージョンの記載はすべて同じ値に揃える（変数参照で書かれたバージョンは対象外）。引数なしならマイナー +1 の案を示す。push・PR は行わない。バージョン更新の依頼か `/seabat-skills:create-pr-to-release` から起動する（バージョン更新を求められていない作業の途中では起動しない） | KMP / CMP プロジェクト、`git`、`python3` |
+| `/seabat-skills:create-pr-to-release` | Git Flow のリリース準備。本番ブランチとアプリバージョンを比べ、上げていなければ `seabat-skills:increment-app-version` で上げる。前回リリースからの差分でストア向けリリースノートを作り、前回分と同じ場所に保存して commit する（前回分が見つからなければ保存先を尋ねる）。マージ先の release ブランチを実行者に確認してから push し、PR を作る（push・PR の前に確認する） | KMP / CMP プロジェクト、`git`、認証済みの `gh` CLI、`python3` |
 
-その他のスキル（`free-disk-space`・`generate-gif`・`replace-app-icons`・`refine-kotlin`）は README の表を参照してください。
+### その他のスキル
+
+| スキル | 説明 | 前提 |
+|---|---|---|
+| `/seabat-skills:free-disk-space` | Mac の SSD 空き容量を増やす。開発環境（Xcode / iOS シミュレータ / Android SDK / Gradle / Kotlin Native / Rust）が溜めるキャッシュ・ビルド成果物・古い版と、ゴミ箱・ダウンロードフォルダを洗い出し、選んだものだけを削除する（[補足](#free-disk-space-の補足)） | macOS。ゴミ箱を空にする場合は Finder の自動化許可 |
+| `/seabat-skills:generate-gif` | 動画ファイル（`.mov` / `.mp4` など）を ffmpeg で GIF アニメーションに変換する | `ffmpeg`（`brew install ffmpeg`） |
+| `/seabat-skills:replace-app-icons` | KMP / CMP プロジェクトの Android・iOS アプリアイコン、スプラッシュ、背景色を一括で差し替える。差し替え先はプロジェクトから自動検出し、承認後に上書きする（Android・iOS 単独、React Native・Flutter は対象外） | KMP / CMP プロジェクト、`python3`、Android Studio の Image Asset で生成済みの foreground |
+| `/seabat-skills:refine-kotlin` | Kotlin コードを解析し、慣用的な Kotlin のテクニック（17 項目）を適用して改善提案・自動修正を行う | Kotlin プロジェクト |
 
 ## エージェント
+
+feature-workflow の各工程を担うサブエージェントです。`seabat-skills:feature-workflow` から起動されます。
 
 | エージェント | 説明 |
 |---|---|
@@ -57,3 +87,25 @@
 
 これらは `/feature-workflow` が進行役となって順に起動します。サブエージェントは別のサブエージェントを起動できず、
 ユーザーにも質問できないため、並列化と承認は `/feature-workflow` が行います。
+
+## feature-workflow の前提
+
+- プロジェクトルートに **プロファイル `.claude/feature-workflow.md`** を置きます。コマンド・端末・ブランチ規則・
+  役割ごとのスキルなど、プロジェクト固有の値はすべてここから読みます。テンプレートは
+  `plugins/seabat-skills/skills/feature-workflow/profile-template.md` にあります（プロファイルがないと、
+  依存する工程を「未実施」として進めます）
+- README の更新は、工程 9 で `doc-updater` がプロファイルの「README 更新」スキルを `--no-confirm` を付けて呼び、ブランチの最終状態に対して
+  1回だけ行います（2.1.0 から。それまでは実装担当と反映担当がそれぞれ更新していました）。自前の README 更新スキルを指定する場合、
+  `--no-confirm` を解釈しないスキルは確認を求めて止まることがあります
+- 起動は `/seabat-skills:feature-workflow [--quick] [--device <platform>] <要件>`（他に同名のスキルがなければ `/feature-workflow` でも起動します）
+- `feature-designer` は context7 の MCP ツールを `mcp__context7__*` の名前で使います。context7 を `context7` という名前の
+  MCP サーバーとして登録していると使えます。なければ WebFetch / WebSearch で代替します
+- pre-commit フックから `claude -p "/seabat-skills:review-rules --staged"` を呼ぶ場合は、commit する**各マシンに
+  このプラグインの導入**が必要です
+
+## free-disk-space の補足
+
+集計スクリプトは **リポジトリ置き場**（git リポジトリ群の親ディレクトリ）を引数に取ります。
+環境ごとに異なるため既定値を持たないので、起動時に尋ねられたら `~/src` のように答えてください。
+Gradle・Kotlin・NDK・Rust の「どの版が使われているか」をこの配下の全リポジトリから調べ、
+使用中の版を削除候補から外すために使います。
