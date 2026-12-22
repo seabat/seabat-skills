@@ -26,7 +26,7 @@ seabat-skills プラグインに収録しているスキル・エージェント
 
 ## スキル
 
-「プロファイル」は、各プロジェクトのルートに置く feature-workflow のプロファイル `.claude/feature-workflow.md` のことです（[feature-workflow の前提](#feature-workflow-の前提)）。
+「プロファイル」は、各プロジェクトのルートに置く feature-workflow のプロファイル `.claude/feature-workflow.md` のことです（[feature-workflow のセットアップ手順](#feature-workflow-のセットアップ手順)）。
 
 ### feature-workflow と開発エージェントが使うスキル
 
@@ -88,20 +88,24 @@ feature-workflow の各工程を担うサブエージェントです。`seabat-s
 これらは `/feature-workflow` が進行役となって順に起動します。サブエージェントは別のサブエージェントを起動できず、
 ユーザーにも質問できないため、並列化と承認は `/feature-workflow` が行います。
 
-## feature-workflow の前提
+## feature-workflow のセットアップ手順
 
-- プロジェクトルートに **プロファイル `.claude/feature-workflow.md`** を置きます。コマンド・端末・ブランチ規則・
-  役割ごとのスキルなど、プロジェクト固有の値はすべてここから読みます。テンプレートは
-  `plugins/seabat-skills/skills/feature-workflow/profile-template.md` にあります（プロファイルがないと、
-  依存する工程を「未実施」として進めます）
-- README の更新は、工程 9 で `doc-updater` がプロファイルの「README 更新」スキルを `--no-confirm` を付けて呼び、ブランチの最終状態に対して
-  1回だけ行います（2.1.0 から。それまでは実装担当と反映担当がそれぞれ更新していました）。自前の README 更新スキルを指定する場合、
-  `--no-confirm` を解釈しないスキルは確認を求めて止まることがあります
-- 起動は `/seabat-skills:feature-workflow [--quick] [--device <platform>] <要件>`（他に同名のスキルがなければ `/feature-workflow` でも起動します）
-- `feature-designer` は context7 の MCP ツールを `mcp__context7__*` の名前で使います。context7 を `context7` という名前の
-  MCP サーバーとして登録していると使えます。なければ WebFetch / WebSearch で代替します
-- pre-commit フックから `claude -p "/seabat-skills:review-rules --staged"` を呼ぶ場合は、commit する**各マシンに
-  このプラグインの導入**が必要です
+使うプロジェクトごとに、次の順で準備します。1〜2 は必須、3〜5 は使う機能に応じて行います。
+
+1. **プラグインを導入する** — [README](../README.md) の手順で `seabat-skills@seabat` をインストールします
+2. **プロファイルを置く** — テンプレート `plugins/seabat-skills/skills/feature-workflow/profile-template.md` を
+   プロジェクトルートの `.claude/feature-workflow.md` にコピーし、コマンド・端末・ブランチ規則・役割ごとのスキルなど、
+   プロジェクト固有の値を埋めます。各工程はこのファイルから値を読みます（プロファイルがないと、依存する工程を「未実施」として進めます）
+3. **README の更新を設定する**（README を自動で更新する場合）— プロファイルの「README」「README 更新のきっかけ」節を埋め、
+   「役割とスキル」節の「README 更新」行にスキル（例: `seabat-skills:update-readme`）を指定します。README は工程 9 で `doc-updater` がこのスキルを `--no-confirm` 付きで呼び、
+   ブランチの最終状態に対して1回だけ更新します。自前のスキルを指定する場合、`--no-confirm` を解釈しないと確認を求めて止まることがあります
+4. **context7 を登録する**（任意）— `feature-designer` は context7 の MCP ツールを `mcp__context7__*` の名前で使うため、
+   `context7` という名前の MCP サーバーとして登録します。登録しない場合は WebFetch / WebSearch で代替します
+5. **pre-commit フックを設定する**（任意）— フックから `claude -p "/seabat-skills:review-rules --staged"` を呼ぶ場合は、
+   commit する**各マシンにこのプラグインを導入**します
+
+準備ができたら `/seabat-skills:feature-workflow [--quick] [--device <platform>] <要件>` で起動します
+（他に同名のスキルがなければ `/feature-workflow` でも起動します）。
 
 ## free-disk-space の補足
 
