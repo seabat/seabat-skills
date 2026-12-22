@@ -40,7 +40,7 @@ seabat-skills プラグインに収録しているスキル・エージェント
 | `seabat-skills:verify-acceptance` | 受け入れ条件から受け入れテストケース（目的・手順・期待）を作成し（`create`）、プロファイルの操作スキルを使って端末・実行環境で実行・記録する（`run`）。テストデータにはプロファイルの接頭辞を付け、終了時にそれだけを削除する | プロファイル |
 | `seabat-skills:update-rules` | 開発中に得た知見をルール・スキルへの更新提案としてまとめ（`propose`）、承認された提案を既存の書式に合わせて反映し、別 commit にする（`apply`）。プラグインのスキル・エージェントへの提案は反映せず、seabat-skills 側で別途対応する | プロファイル |
 | `seabat-skills:update-readme` | プロファイルの「README」節に定義された README ごとの管轄セクションと情報源を読み、ずれている箇所だけを直す。プロファイルの「README 更新のきっかけ」節のパスのファイルを変えたときや、依頼されたときに使う。`/feature-workflow` の中では工程 9 の `seabat-skills:doc-updater` が `--no-confirm` で呼ぶ | プロファイルの「README」節 |
-| `seabat-skills:review-rules` | プロジェクトのルール（既定 `.claude/rules/`）の全ルールに現在の差分が準拠しているかを、各ルールの末尾の「判定基準（review-rules）」節に従ってレビューする（判定は差分の追加・変更行のみ。必須は FAIL、推奨は WARN）。指摘・修正案の提示のみ行う。`--staged` で pre-commit フック用の判定マーカーを出す。`seabat-skills:code-reviewer` からも呼ばれる | ルールファイル（既定 `.claude/rules/`） |
+| `seabat-skills:check-project-rule-compliance` | プロジェクトのルール（既定 `.claude/rules/`）の全ルールに現在の差分が準拠しているかを、各ルールの末尾の「判定基準（check-project-rule-compliance）」節に従ってレビューする（判定は差分の追加・変更行のみ。必須は FAIL、推奨は WARN）。指摘・修正案の提示のみ行う。`--staged` で pre-commit フック用の判定マーカーを出す。`seabat-skills:code-reviewer` からも呼ばれる | ルールファイル（既定 `.claude/rules/`） |
 | `seabat-skills:create-feature-branch` | Git Flow の feature ブランチを作る。要件から `feature/<動詞始まりの kebab-case>` の名前を作り、`develop` を fast-forward で最新にしてから切る。`develop` に未マージの `feature/*` 上や同名ブランチがある場合はそれを使う（マージ済みなら使わない。hotfix・release は扱わない） | `git`、Git Flow の開発ブランチ（`develop`。`git flow init` 済みならその設定に従う） |
 | `seabat-skills:commit-changes` | 変更をまとまりごとの小さな commit にする。メッセージの形式は commit ルール（CLAUDE.md・CONTRIBUTING.md・`.claude/rules/` 等）を優先し、なければ直近の git log に合わせる。修正を原因の commit に統合する fixup / autosquash、pre-commit フックによる中止（自動整形・FAIL）にも対応する | `git`（autosquash の非対話実行は Git 2.44 以降） |
 | `seabat-skills:create-pr` | 現在のブランチから Pull Request を日本語で作成する。ベースブランチの自動検出、未コミット変更のコミット、push までを行う | `git`、認証済みの `gh` CLI |
@@ -69,7 +69,7 @@ feature-workflow の各工程を担うサブエージェントです。`seabat-s
 |---|---|
 | `seabat-skills:feature-designer` | 要件から、受け入れ条件（`AC-n`）を中心とした設計書を作る設計担当。軽量モードでは作業メモ（ファイルにせず返答で返す）を作る。未決事項は勝手に決めずに列挙する。書き込めるのは設計書1ファイルだけ |
 | `seabat-skills:feature-implementer` | 承認済みの設計書（または作業メモ）に沿って実装する実装担当。差戻し時は必須の指摘だけを直す。引き渡し前に `seabat-skills:verify-build quick` を通し、変更のまとまりごとに commit する。差戻しの修正は原因の commit に統合する |
-| `seabat-skills:code-reviewer` | 差分を ①設計書との照合 ②プロジェクトルール（`seabat-skills:review-rules`）③言語・フレームワーク特有の落とし穴とセキュリティ ④正しさ（組み込みの `/code-review`）の観点でレビューし、必須 / 推奨と根拠付きの1つの指摘リストを返す。コードは編集しない |
+| `seabat-skills:code-reviewer` | 差分を ①設計書との照合 ②プロジェクトルール（`seabat-skills:check-project-rule-compliance`）③言語・フレームワーク特有の落とし穴とセキュリティ ④正しさ（組み込みの `/code-review`）の観点でレビューし、必須 / 推奨と根拠付きの1つの指摘リストを返す。コードは編集しない |
 | `seabat-skills:tester` | 単体テスト・受け入れテスト・リグレッションテストを担うテスト担当。受け入れテストとリグレッションテストは、ケース作成・対象選定を1体で行ったあと、端末での実行をプラットフォームごとに並列で行う。プロダクションコードは直さずに差し戻す |
 | `seabat-skills:doc-updater` | 承認済みのルール・スキル・エージェント定義の更新提案を `update-rules apply` で反映（ルール再検査つき）し、README をプロファイルの「README 更新」スキルで更新して、それぞれ実装とは別の commit にするドキュメント更新担当。README の更新は工程 9 でブランチの最終状態に対して1回だけ行う（提案がなくても起動される）。書き込めるのは提案の対象ファイルと README だけ |
 
@@ -101,7 +101,7 @@ feature-workflow の各工程を担うサブエージェントです。`seabat-s
    ブランチの最終状態に対して1回だけ更新します。自前のスキルを指定する場合、`--no-confirm` を解釈しないと確認を求めて止まることがあります
 4. **context7 を登録する**（任意）— `feature-designer` は context7 の MCP ツールを `mcp__context7__*` の名前で使うため、
    `context7` という名前の MCP サーバーとして登録します。登録しない場合は WebFetch / WebSearch で代替します
-5. **pre-commit フックを設定する**（任意）— フックから `claude -p "/seabat-skills:review-rules --staged"` を呼ぶ場合は、
+5. **pre-commit フックを設定する**（任意）— フックから `claude -p "/seabat-skills:check-project-rule-compliance --staged"` を呼ぶ場合は、
    commit する**各マシンにこのプラグインを導入**します
 
 準備ができたら `/seabat-skills:feature-workflow [--quick] [--device <platform>] <要件>` で起動します

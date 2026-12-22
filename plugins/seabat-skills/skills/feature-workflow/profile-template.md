@@ -21,8 +21,8 @@ seabat-skills プラグインの feature-workflow 一式のプロファイルの
 | ルール索引 | <ルールの一覧と「いつ読むか」を書いた場所。例: `CLAUDE.md` の「詳細ルール」節> |
 | ルールディレクトリ | <例: `.claude/rules/`（省略時の既定）> |
 
-- ルールディレクトリの各ルールファイルの末尾に「## 判定基準（review-rules）」節（チェック対象ファイルと、
-  ID 付きのチェック項目・必須 / 推奨）を置くと、`seabat-skills:review-rules` がそれに従って差分を判定する
+- ルールディレクトリの各ルールファイルの末尾に「## 判定基準（check-project-rule-compliance）」節（チェック対象ファイルと、
+  ID 付きのチェック項目・必須 / 推奨）を置くと、`seabat-skills:check-project-rule-compliance` がそれに従って差分を判定する
 
 ## ブランチ
 
@@ -128,7 +128,7 @@ seabat-skills プラグインの feature-workflow 一式のプロファイルの
 
 | 役割 | スキル | 備考 |
 |---|---|---|
-| ルール検査 | <例: `seabat-skills:review-rules`> | `--base <起点ブランチ>` を渡せる |
+| ルール検査 | <例: `seabat-skills:check-project-rule-compliance`> | `--base <起点ブランチ>` を渡せる |
 | リグレッション | <リグレッションテストのスキル> | 選定モード・実行モード（記録しない指定を含む）の呼び方（`seabat-skills:feature-workflow` の「リグレッションスキルとの約束事」を満たすこと） |
 | README 更新 | <例: `seabat-skills:update-readme`（「README」節が必要）> | <備考。実行条件のパスは「README 更新のきっかけ」節に書く。`seabat-skills:doc-updater` が /feature-workflow の工程 9 で `--no-confirm` を付けて呼ぶ> |
 | PR 作成 | <例: `seabat-skills:create-pr`> | ユーザーの確認後のみ |

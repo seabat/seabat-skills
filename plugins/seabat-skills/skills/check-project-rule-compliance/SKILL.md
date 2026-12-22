@@ -1,5 +1,5 @@
 ---
-name: review-rules
+name: check-project-rule-compliance
 description: プロジェクトのルール（プロファイルのルールディレクトリ、既定 .claude/rules/）の全ルールに、現在の差分（git diff）が準拠しているかを各ルールの「判定基準」節に従ってレビューする。commit 前のルール準拠確認、pre-commit フック、code-reviewer エージェントから呼ばれる。
 allowed-tools: Read, Glob, Bash
 ---
@@ -56,8 +56,8 @@ allowed-tools: Read, Glob, Bash
 ## ステップ2: ルールと判定基準の読み込み
 
 1. `<ルールディレクトリ>/*.md` を Glob ですべて列挙する
-2. 各ファイルの「## 判定基準（review-rules）」節を読む。この節を持たないファイルは対象外とする。
-   旧見出し「## 判定基準（rules-reviewer）」のファイルがあれば、見出しの変更を求めて止まる（対象外として黙って飛ばさないため）
+2. 各ファイルの「## 判定基準（check-project-rule-compliance）」節を読む。この節を持たないファイルは対象外とする。
+   旧見出し「## 判定基準（review-rules）」「## 判定基準（rules-reviewer）」のファイルがあれば、見出しの変更を求めて止まる（対象外として黙って飛ばさないため）
 3. 節内の「**チェック対象ファイル**」と、差分に含まれるファイルパス・内容を照合する
    - 対象が「なし」と明記されたルールはスキップする
    - セクションごとに対象ファイルが書かれているルール（例: 再発防止チェックを `CHECK-N` 節に分けたもの）は、
