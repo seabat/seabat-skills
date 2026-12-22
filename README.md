@@ -29,6 +29,8 @@ Claude Code には**プラグイン**としてインストールできます。
 | `write-unit-tests` | 受け入れ条件と差分から、既存テストの書き方に合わせて単体テストを書く | feature-workflow のプロファイル（なければ既存テストから推定） |
 | `update-readme` | プロファイルの「README」節に定義された README ごとの管轄セクションと情報源を読み、README のずれている箇所だけを直す。`--no-confirm` で確認を省く | feature-workflow のプロファイルの「README」節 |
 
+各スキル・エージェントの詳しい説明とテストの種類は [docs/skills-and-agents.md](docs/skills-and-agents.md) にあります。
+
 ## 収録エージェント
 
 feature-workflow の各工程を担うサブエージェントです。`seabat-skills:feature-workflow` から起動されます（名前は `seabat-skills:<name>`）。
@@ -108,6 +110,7 @@ Gradle・Kotlin・NDK・Rust の「どの版が使われているか」をこの
 ├── .claude-plugin/marketplace.json           # マーケットプレース定義（name: seabat）
 ├── .github/workflows/validate.yml            # CI（tests/ の検査を実行する）
 ├── CLAUDE.md                                 # スキル追加時の規約
+├── docs/skills-and-agents.md                 # スキル・エージェントの詳細とテストの種類
 ├── plugins/seabat-skills/
 │   ├── .claude-plugin/plugin.json            # プラグイン定義（name: seabat-skills）
 │   ├── agents/<agent-name>.md                # サブエージェント
