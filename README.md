@@ -21,6 +21,7 @@ Claude Code には**プラグイン**としてインストールできます。
 | `replace-app-icons` | KMP / CMP プロジェクトの Android・iOS アプリアイコン、スプラッシュ、背景色を一括で差し替える。差し替え先はプロジェクトから自動検出し、承認後に上書きする（Android・iOS 単独、React Native・Flutter は対象外） | KMP / CMP プロジェクト、`python3`、Android Studio の Image Asset で生成済みの foreground |
 | `refine-kotlin` | Kotlin コードを解析し、慣用的な Kotlin のテクニック（17 項目）を適用して改善提案・自動修正を行う | Kotlin プロジェクト |
 | `create-pr` | 現在のブランチから Pull Request を日本語で作成する。ベースブランチの自動検出、未コミット変更のコミット、push までを行う | `git`、認証済みの `gh` CLI |
+| `create-pr-to-release` | Git Flow のリリース準備。本番ブランチとアプリバージョンを比べて必要なら上げ（`increment-app-version` を使う）、前回リリースからの差分でストア向けリリースノートを作って保存し、release ブランチへマージする PR を作成する。マージ先の release ブランチは実行者に確認する | KMP / CMP プロジェクト、`git`、認証済みの `gh` CLI、`python3` |
 | `gather-project-context` | 作業内容に関係するプロジェクトのルール・スキル・プロファイル設定を選び、要点をまとめる | feature-workflow のプロファイル（なくても CLAUDE.md とルールで動く） |
 | `update-rules` | 開発中の知見をルール・スキルへの更新提案にまとめ（propose）、承認された提案を反映して別 commit にする（apply）。プラグイン内のファイルへの提案は反映しない | feature-workflow のプロファイル |
 | `review-rules` | 差分が、プロジェクトのルールファイル末尾の「判定基準（review-rules）」節に準拠しているかを判定する。`--staged` で pre-commit フック用の判定マーカーを出す | ルールファイル（既定 `.claude/rules/`） |
@@ -70,6 +71,7 @@ Claude Code のセッション内からも実行できます。
 /replace-app-icons              # 画像 2 枚と背景色を指定してアプリアイコンを差し替える
 /refine-kotlin             # 解析対象のファイル・ディレクトリを指定して改善提案を受ける
 /create-pr                  # 現在のブランチから PR を作成する
+/create-pr-to-release       # バージョン確認・リリースノート作成のうえ release ブランチへ PR を作成する
 /increment-app-version 1.5.0    # Android と iOS のアプリバージョンを 1.5.0 に更新して commit する
 ```
 
