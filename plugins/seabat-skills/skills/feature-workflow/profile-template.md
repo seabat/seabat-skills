@@ -21,7 +21,7 @@ seabat-skills プラグインの feature-workflow 一式のプロファイルの
 | ルール索引 | <ルールの一覧と「いつ読むか」を書いた場所。例: `CLAUDE.md` の「詳細ルール」節> |
 | ルールディレクトリ | <例: `.claude/rules/`（省略時の既定）> |
 
-- ルールディレクトリの各ルールファイルの末尾に「## 判定基準（check-project-rule-compliance）」節（チェック対象ファイルと、
+- ルールディレクトリの各ルールファイルの末尾に「## 判定基準」節（チェック対象ファイルと、
   ID 付きのチェック項目・必須 / 推奨）を置くと、`seabat-skills:check-project-rule-compliance` がそれに従って差分を判定する
 
 ## ブランチ
