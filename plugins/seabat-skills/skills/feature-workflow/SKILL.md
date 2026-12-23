@@ -70,7 +70,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
 | テスト | `seabat-skills:tester` | エージェント |
 | ルール・スキル・README の更新 | `seabat-skills:doc-updater` | エージェント |
 | 設計書・作業メモ | `seabat-skills:write-design-doc` | スキル |
-| 起点推定・ブランチ作成 | `seabat-skills:create-feature-branch` | スキル |
+| 起点推定・ブランチ作成 | プロファイルの「役割とスキル」節の「ブランチ作成」行のスキル。行がない・空なら `seabat-skills:create-feature-branch`（Git Flow 向け）。以下「ブランチ作成スキル」 | スキル |
 | commit | `seabat-skills:commit-changes` | スキル |
 | ルール・スキル更新 | `seabat-skills:update-rules` | スキル |
 
@@ -127,8 +127,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
    - 指定なしでも、要件が小さな修正に見える場合（目安: 変更が1〜2ファイル、新規の画面・クラス・
      データ構造の変更・プラットフォーム固有の変更を含まない）は、AskUserQuestion で軽量モードを提案し、
      **同意された場合のみ**切り替える。提案時は「設計書を作らない」と、リグレッションテストを「する」設定のときは「リグレッションテストを省略する」を伝える
-3. **起点推定**: `seabat-skills:create-feature-branch estimate <要件>` を実行する。返ってきた機能名を設計書ファイル名に、
-   feature ブランチ名をブランチ作成に使う
+3. **起点推定**: ブランチ作成スキルを `estimate <要件>` で実行する。返ってきた起点ブランチを以降の起点に、機能名を設計書ファイル名に、
+   feature ブランチ名をブランチ作成に使う（呼び方は「ブランチ作成スキルとの約束事」節）
 
 ## 1. 設計
 
@@ -156,9 +156,9 @@ AskUserQuestion で確認する。
 
 ## 2. ブランチ作成・設計時のルール更新
 
-1. `seabat-skills:create-feature-branch create <feature ブランチ名>`（現在のブランチを使う判断なら不要）
+1. ブランチ作成スキルを `create <feature ブランチ名>` で実行する（現在のブランチを使う判断なら不要）
    - **結果が「中断」なら 2・3 に進まない。** マージ済みのブランチと同名のための中断なら、
-     `seabat-skills:create-feature-branch estimate` からやり直して新しい名前を設計の承認と同じ形で確認する。
+     ブランチ作成スキルの `estimate` からやり直して新しい名前を設計の承認と同じ形で確認する。
      通常モードでは、作成済み（untracked）の設計書のファイル名も新しい機能名に合わせて変える
      （設計の承認で機能名が変わった場合と同じ）
      それ以外（fast-forward できない・未 commit の変更との競合など）は、報告された状況と選択肢を
@@ -389,6 +389,18 @@ push と PR 作成をしてよいか AskUserQuestion で確認し、承認され
   6・7 の「要確認」への答え（当該テスト担当）、レビューの「④のみ」の再実行（レビュー担当）、
   ユーザー向け報告の欠けの書き直し（その担当）。どれも直前の作業内容を
   使うため、新しく起動して読み直すより安い
+
+## ブランチ作成スキルとの約束事
+
+プロファイルの「ブランチ作成」スキルは、次の2つの呼ばれ方に応える必要がある（Git Flow 以外のブランチ運用のプロジェクトは、
+この約束事を満たす自前のスキルを「役割とスキル」節に書けば使える）。Git Flow のプロジェクトでは、
+既定の `seabat-skills:create-feature-branch` がこの約束事を満たす。
+
+- **`estimate <要件>`**: ブランチを変更せずに、起点ブランチ・機能名（英小文字・数字・ハイフンの kebab-case。設計書の
+  ファイル名に使う）・作業ブランチ名（新規作成 / 既存の再利用 / 現在のブランチを使用）・注意を返す
+- **`create <作業ブランチ名>`**: そのブランチを作成する、または既存のものに切り替える。結果（新規作成 / 切り替え /
+  変更なし / 中断）を返し、中断ならその理由を返す。マージ済みのブランチと同名のための中断は、そのことが分かるように返す
+  （進行役が `estimate` からやり直すため）。未 commit の変更は退避せず持ち越す
 
 ## リグレッションスキルとの約束事
 

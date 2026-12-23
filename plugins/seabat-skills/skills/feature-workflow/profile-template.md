@@ -28,19 +28,22 @@ seabat-skills プラグインの feature-workflow 一式のプロファイルの
 
 | 項目 | 値 |
 |---|---|
-| 開発ブランチ | <例: `develop`（Git Flow。feature ブランチの起点、差分の比較基準）> |
+| 開発ブランチ | <例: `develop`（Git Flow）/ `main`（GitHub Flow）。feature ブランチの起点、差分の比較基準> |
 | feature ブランチのプレフィックス | <例: `feature/`> |
 
-- ブランチの作成は `seabat-skills:create-feature-branch` が行う。このスキルは本ファイルを読まず、
+- ブランチの作成は「役割とスキル」節の「ブランチ作成」行のスキルが行う（行がなければ `seabat-skills:create-feature-branch`）
+- `seabat-skills:create-feature-branch` は Git Flow 向けで、`develop` がないと止まる。本ファイルを読まず、
   `git config gitflow.branch.develop` / `gitflow.prefix.feature`、なければ既定値 `develop` / `feature/` を使う。
   上の表の値はスキル側の値と一致させること
+- Git Flow 以外（GitHub Flow など）のプロジェクトは、`seabat-skills:feature-workflow` の「ブランチ作成スキルとの約束事」を
+  満たす自前のスキルを「ブランチ作成」行に書く
 
 ## 設計書
 
 | 項目 | 値 |
 |---|---|
 | 置き場所 | <例: `docs/design/`> |
-| ファイル名 | <例: `<機能名>.md`（機能名は `seabat-skills:create-feature-branch estimate` の結果）> |
+| ファイル名 | <例: `<機能名>.md`（機能名はブランチ作成スキルの `estimate` の結果）> |
 
 ## コマンド
 
@@ -151,6 +154,7 @@ seabat-skills プラグインの feature-workflow 一式のプロファイルの
 
 | 役割 | スキル | 備考 |
 |---|---|---|
+| ブランチ作成 | <例: `seabat-skills:create-feature-branch`（Git Flow 向け。行がない・空ならこれを使う）> | <自前のスキルを使う場合は、`seabat-skills:feature-workflow` の「ブランチ作成スキルとの約束事」（`estimate <要件>` / `create <ブランチ名>`）を満たすこと> |
 | ルール検査 | <例: `seabat-skills:check-project-rule-compliance`> | `--base <起点ブランチ>` を渡せる |
 | リグレッション | <例: `seabat-skills:verify-regression`（Android と iOS の両方を持つアプリ向け。「リグレッション」節が必要）> | <例: 選定モード `--affected --base <起点> --design <設計書>`、実行モード `<platform> <No.一覧> --skip-inventory --no-record`>（自前のスキルを使う場合は、選定モード・実行モード（記録しない指定を含む）の呼び方を書き、`seabat-skills:feature-workflow` の「リグレッションスキルとの約束事」を満たすこと） |
 | README 更新 | <例: `seabat-skills:update-readme`（「README」節が必要）> | <備考。実行条件のパスは「README 更新のきっかけ」節に書く。`seabat-skills:doc-updater` が /feature-workflow の工程 9 で `--no-confirm` を付けて呼ぶ> |
