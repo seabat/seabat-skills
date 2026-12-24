@@ -21,6 +21,7 @@ seabat-skills プラグインに収録しているスキル・エージェント
 /create-pr-to-release       # バージョン確認・リリースノート作成のうえ release ブランチへ PR を作成する
 /increment-app-version 1.5.0    # Android と iOS のアプリバージョンを 1.5.0 に更新して commit する
 /verify-regression --affected   # 差分の影響を受けるリグレッションケースを選ぶ
+/operate-android-app        # Android アプリの画面を操作して動作を確かめる
 ```
 
 「変更をコミットして」「この要件で feature ブランチを作って」「ディスク容量を空けて」「この画面収録を gif にして」「PR を作成して」のような依頼でも起動します。
@@ -40,6 +41,8 @@ seabat-skills プラグインに収録しているスキル・エージェント
 | `seabat-skills:write-unit-tests` | 既存テストの書き方を読み取って合わせ、受け入れ条件（`[単体]`）と差分から単体テストを追加し、受け入れ条件との対応表を作る | プロファイル（なければ既存テストから推定） |
 | `seabat-skills:verify-acceptance` | 受け入れ条件から受け入れテストケース（目的・手順・期待）を作成し（`create`）、プロファイルの操作スキルを使って端末・実行環境で実行・記録する（`run`）。テストデータにはプロファイルの接頭辞を付け、終了時にそれだけを削除する | プロファイル |
 | `seabat-skills:verify-regression` | Android と iOS の両方を持つアプリ（KMP / CMP）のリグレッションテスト（既存機能のデグレ確認）。プロファイルの「リグレッション」節のテストケース集を現在のコードと照合して棚卸しし、差分から影響を受けるケースを選ぶ選定モード（`--affected`）と、プロファイルの操作スキルで端末を操作してケースを実行し、結果（PASS / FAIL / 環境起因 / SKIP）を記録する実行モード（`--no-record` で記録せず記録値を返す）を持つ。プロファイルの「リグレッション」行に指定すると、テスト工程の `seabat-skills:tester` から呼ばれる。テストケース集のひな形（書き方の決まりと例）を `test-cases-template.md` として同梱し、ケース集のファイルがなければその場所を示して止まる | プロファイル（「リグレッション」節と、「プラットフォーム」節の `android` / `ios` の行） |
+| `seabat-skills:operate-android-app` | Android アプリをエミュレータ / 実機で操作する。Android CLI と adb で UI レイアウトの取得（`layout` / `layout --diff`）・タップ・テキスト入力・スワイプを行い、トークン節約の規則に従って画面を確かめる。起動手順（端末の決定・ビルドとインストール・アプリ起動）・画面遷移マップ・機能別の確認手順は、プロファイルの「プラットフォーム」節の `android` の行の「操作レシピ」列が指すプロジェクトのファイルから読む。レシピのひな形 `recipe-template.md` を同梱し、レシピがなければ端末の準備はその場所を示して止まる（起動中のアプリの画面操作だけは続ける）。プロファイルの「操作スキル」列に指定すると、`seabat-skills:verify-acceptance`・`seabat-skills:verify-regression` から呼ばれる | Android CLI（`android` コマンド）、`adb`、プロファイルの操作レシピ（端末の準備をする場合） |
+| `seabat-skills:operate-ios-app` | iOS アプリをシミュレータ / 実機で操作する。Maestro MCP で UI 階層の取得（`inspect_screen`）・タップ・テキスト入力・スワイプを行う。起動中のシミュレータを先に確かめてから対象を決め、Simulator.app を前面化する。起動手順・画面遷移マップ・機能別の確認手順は、プロファイルの「プラットフォーム」節の `ios` の行の「操作レシピ」列が指すプロジェクトのファイルから読む。レシピのひな形 `recipe-template.md` を同梱し、レシピがなければ端末の準備はその場所を示して止まる（起動中のアプリの画面操作だけは続ける）。プロファイルの「操作スキル」列に指定すると、`seabat-skills:verify-acceptance`・`seabat-skills:verify-regression` から呼ばれる | Xcode（`xcodebuild`・`xcrun simctl`）、Maestro CLI、Maestro MCP の登録（サーバー名 `maestro`。`claude mcp add -s user maestro -- maestro mcp`。ツール名 `mcp__maestro__*` は登録名に依存する）、プロファイルの操作レシピ（端末の準備をする場合） |
 | `seabat-skills:update-rules` | 開発中に得た知見をルール・スキルへの更新提案としてまとめ（`propose`）、承認された提案を既存の書式に合わせて反映し、別 commit にする（`apply`）。プラグインのスキル・エージェントへの提案は反映せず、seabat-skills 側で別途対応する | プロファイル |
 | `seabat-skills:update-readme` | プロファイルの「README」節に定義された README ごとの管轄セクションと情報源を読み、ずれている箇所だけを直す。プロファイルの「README 更新のきっかけ」節のパスのファイルを変えたときや、依頼されたときに使う。`/feature-workflow` の中では工程 9 の `seabat-skills:doc-updater` が `--no-confirm` で呼ぶ | プロファイルの「README」節 |
 | `seabat-skills:check-project-rule-compliance` | プロジェクトのルール（既定 `.claude/rules/`）の全ルールに現在の差分が準拠しているかを、各ルールの末尾の「## 判定基準」節（以前の見出し「## 判定基準（check-project-rule-compliance）」も可）に従ってレビューする（判定は差分の追加・変更行のみ。必須は FAIL、推奨は WARN）。指摘・修正案の提示のみ行う。`--staged` で pre-commit フック用の判定マーカーを出す。`seabat-skills:code-reviewer` からも呼ばれる | ルールファイル（既定 `.claude/rules/`） |
