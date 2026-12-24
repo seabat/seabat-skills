@@ -20,6 +20,7 @@ seabat-skills プラグインに収録しているスキル・エージェント
 /create-pr                  # 現在のブランチから PR を作成する
 /create-pr-to-release       # バージョン確認・リリースノート作成のうえ release ブランチへ PR を作成する
 /increment-app-version 1.5.0    # Android と iOS のアプリバージョンを 1.5.0 に更新して commit する
+/verify-regression --affected   # 差分の影響を受けるリグレッションケースを選ぶ
 ```
 
 「変更をコミットして」「この要件で feature ブランチを作って」「ディスク容量を空けて」「この画面収録を gif にして」「PR を作成して」のような依頼でも起動します。
@@ -32,15 +33,16 @@ seabat-skills プラグインに収録しているスキル・エージェント
 
 | スキル | 説明 | 前提 |
 |---|---|---|
-| `/seabat-skills:feature-workflow` | 要件を受け取り、設計・実装・レビュー・テストの各工程を開発エージェントに任せて進める進行役（承認は設計後と結果確認の2回。commit は各工程で変更のまとまりごとに作られる）。使い方: `/seabat-skills:feature-workflow [--quick] [--device <platform>] <要件>`。`--quick` は設計書を作らず作業メモで進め、リグレッションテストも省略する軽量モード。差戻しは必須指摘・テスト失敗のみ最大3周。モデルからは自動起動しない | プロファイル |
+| `/seabat-skills:feature-workflow` | 要件を受け取り、設計・実装・レビュー・テストの各工程を開発エージェントに任せて進める進行役（承認は設計後と結果確認の2回。commit は各工程で変更のまとまりごとに作られる）。使い方: `/seabat-skills:feature-workflow [--quick] [--device <platform>] <要件>`。リグレッションテストは、プロファイルの「リグレッション」節で「する」にしたプロジェクトだけで行う（既定: しない）。`--quick` は設計書を作らず作業メモで進め、リグレッションテストも省略する軽量モード。差戻しは必須指摘・テスト失敗のみ最大3周。ブランチ作成は既定で `seabat-skills:create-feature-branch`（Git Flow 向け）を使い、Git Flow 以外のプロジェクトはプロファイルの「役割とスキル」節の「ブランチ作成」行で自前のスキルに替える。モデルからは自動起動しない | プロファイル、Git Flow の開発ブランチ（「ブランチ作成」行で別のスキルを指定した場合は不要） |
 | `seabat-skills:write-design-doc` | 設計書（置き場所・ファイル名はプロファイルの「設計書」節）または小さな修正向けの作業メモを、受け入れ条件（`AC-n`・検証タグ `[単体]`/`[端末]`）中心の決まった形式で作成する | プロファイル |
 | `seabat-skills:gather-project-context` | 作業内容に関係するルール・スキル・プロファイル設定を、CLAUDE.md の索引とルールの判定基準から動的に選び、要点を返す。開発エージェントが作業開始時に呼ぶ | プロファイル（なくても CLAUDE.md とルールで動く） |
 | `seabat-skills:verify-build` | プロファイルに定義された整形・lint・単体テスト・ビルドのコマンドを実行し、ログを要約して失敗原因を分類する（`quick`: 実装者の引き渡し前 / `full`: テスト工程） | プロファイル |
 | `seabat-skills:write-unit-tests` | 既存テストの書き方を読み取って合わせ、受け入れ条件（`[単体]`）と差分から単体テストを追加し、受け入れ条件との対応表を作る | プロファイル（なければ既存テストから推定） |
 | `seabat-skills:verify-acceptance` | 受け入れ条件から受け入れテストケース（目的・手順・期待）を作成し（`create`）、プロファイルの操作スキルを使って端末・実行環境で実行・記録する（`run`）。テストデータにはプロファイルの接頭辞を付け、終了時にそれだけを削除する | プロファイル |
+| `seabat-skills:verify-regression` | Android と iOS の両方を持つアプリ（KMP / CMP）のリグレッションテスト（既存機能のデグレ確認）。プロファイルの「リグレッション」節のテストケース集を現在のコードと照合して棚卸しし、差分から影響を受けるケースを選ぶ選定モード（`--affected`）と、プロファイルの操作スキルで端末を操作してケースを実行し、結果（PASS / FAIL / 環境起因 / SKIP）を記録する実行モード（`--no-record` で記録せず記録値を返す）を持つ。プロファイルの「リグレッション」行に指定すると、テスト工程の `seabat-skills:tester` から呼ばれる。テストケース集のひな形（書き方の決まりと例）を `test-cases-template.md` として同梱し、ケース集のファイルがなければその場所を示して止まる | プロファイル（「リグレッション」節と、「プラットフォーム」節の `android` / `ios` の行） |
 | `seabat-skills:update-rules` | 開発中に得た知見をルール・スキルへの更新提案としてまとめ（`propose`）、承認された提案を既存の書式に合わせて反映し、別 commit にする（`apply`）。プラグインのスキル・エージェントへの提案は反映せず、seabat-skills 側で別途対応する | プロファイル |
 | `seabat-skills:update-readme` | プロファイルの「README」節に定義された README ごとの管轄セクションと情報源を読み、ずれている箇所だけを直す。プロファイルの「README 更新のきっかけ」節のパスのファイルを変えたときや、依頼されたときに使う。`/feature-workflow` の中では工程 9 の `seabat-skills:doc-updater` が `--no-confirm` で呼ぶ | プロファイルの「README」節 |
-| `seabat-skills:check-project-rule-compliance` | プロジェクトのルール（既定 `.claude/rules/`）の全ルールに現在の差分が準拠しているかを、各ルールの末尾の「判定基準（check-project-rule-compliance）」節に従ってレビューする（判定は差分の追加・変更行のみ。必須は FAIL、推奨は WARN）。指摘・修正案の提示のみ行う。`--staged` で pre-commit フック用の判定マーカーを出す。`seabat-skills:code-reviewer` からも呼ばれる | ルールファイル（既定 `.claude/rules/`） |
+| `seabat-skills:check-project-rule-compliance` | プロジェクトのルール（既定 `.claude/rules/`）の全ルールに現在の差分が準拠しているかを、各ルールの末尾の「## 判定基準」節（以前の見出し「## 判定基準（check-project-rule-compliance）」も可）に従ってレビューする（判定は差分の追加・変更行のみ。必須は FAIL、推奨は WARN）。指摘・修正案の提示のみ行う。`--staged` で pre-commit フック用の判定マーカーを出す。`seabat-skills:code-reviewer` からも呼ばれる | ルールファイル（既定 `.claude/rules/`） |
 | `seabat-skills:create-feature-branch` | Git Flow の feature ブランチを作る。要件から `feature/<動詞始まりの kebab-case>` の名前を作り、`develop` を fast-forward で最新にしてから切る。`develop` に未マージの `feature/*` 上や同名ブランチがある場合はそれを使う（マージ済みなら使わない。hotfix・release は扱わない） | `git`、Git Flow の開発ブランチ（`develop`。`git flow init` 済みならその設定に従う） |
 | `seabat-skills:commit-changes` | 変更をまとまりごとの小さな commit にする。メッセージの形式は commit ルール（CLAUDE.md・CONTRIBUTING.md・`.claude/rules/` 等）を優先し、なければ直近の git log に合わせる。修正を原因の commit に統合する fixup / autosquash、pre-commit フックによる中止（自動整形・FAIL）にも対応する | `git`（autosquash の非対話実行は Git 2.44 以降） |
 | `seabat-skills:create-pr` | 現在のブランチから Pull Request を日本語で作成する。ベースブランチの自動検出、未コミット変更のコミット、push までを行う | `git`、認証済みの `gh` CLI |
@@ -96,6 +98,8 @@ feature-workflow の各工程を担うサブエージェントです。`seabat-s
 2. **プロファイルを置く** — テンプレート `plugins/seabat-skills/skills/feature-workflow/profile-template.md` を
    プロジェクトルートの `.claude/feature-workflow.md` にコピーし、コマンド・端末・ブランチ規則・役割ごとのスキルなど、
    プロジェクト固有の値を埋めます。各工程はこのファイルから値を読みます（プロファイルがないと、依存する工程を「未実施」として進めます）
+   Git Flow（`develop`）を使わないプロジェクトは、「役割とスキル」節の「ブランチ作成」行に、feature-workflow の
+   「ブランチ作成スキルとの約束事」を満たす自前のスキルを指定します（既定の `seabat-skills:create-feature-branch` は `develop` がないと止まります）
 3. **README の更新を設定する**（README を自動で更新する場合）— プロファイルの「README」「README 更新のきっかけ」節を埋め、
    「役割とスキル」節の「README 更新」行にスキル（例: `seabat-skills:update-readme`）を指定します。README は工程 9 で `doc-updater` がこのスキルを `--no-confirm` 付きで呼び、
    ブランチの最終状態に対して1回だけ更新します。自前のスキルを指定する場合、`--no-confirm` を解釈しないと確認を求めて止まることがあります

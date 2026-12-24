@@ -21,26 +21,29 @@ seabat-skills プラグインの feature-workflow 一式のプロファイルの
 | ルール索引 | <ルールの一覧と「いつ読むか」を書いた場所。例: `CLAUDE.md` の「詳細ルール」節> |
 | ルールディレクトリ | <例: `.claude/rules/`（省略時の既定）> |
 
-- ルールディレクトリの各ルールファイルの末尾に「## 判定基準（check-project-rule-compliance）」節（チェック対象ファイルと、
+- ルールディレクトリの各ルールファイルの末尾に「## 判定基準」節（チェック対象ファイルと、
   ID 付きのチェック項目・必須 / 推奨）を置くと、`seabat-skills:check-project-rule-compliance` がそれに従って差分を判定する
 
 ## ブランチ
 
 | 項目 | 値 |
 |---|---|
-| 開発ブランチ | <例: `develop`（Git Flow。feature ブランチの起点、差分の比較基準）> |
+| 開発ブランチ | <例: `develop`（Git Flow）/ `main`（GitHub Flow）。feature ブランチの起点、差分の比較基準> |
 | feature ブランチのプレフィックス | <例: `feature/`> |
 
-- ブランチの作成は `seabat-skills:create-feature-branch` が行う。このスキルは本ファイルを読まず、
+- ブランチの作成は「役割とスキル」節の「ブランチ作成」行のスキルが行う（行がなければ `seabat-skills:create-feature-branch`）
+- `seabat-skills:create-feature-branch` は Git Flow 向けで、`develop` がないと止まる。本ファイルを読まず、
   `git config gitflow.branch.develop` / `gitflow.prefix.feature`、なければ既定値 `develop` / `feature/` を使う。
   上の表の値はスキル側の値と一致させること
+- Git Flow 以外（GitHub Flow など）のプロジェクトは、`seabat-skills:feature-workflow` の「ブランチ作成スキルとの約束事」を
+  満たす自前のスキルを「ブランチ作成」行に書く
 
 ## 設計書
 
 | 項目 | 値 |
 |---|---|
 | 置き場所 | <例: `docs/design/`> |
-| ファイル名 | <例: `<機能名>.md`（機能名は `seabat-skills:create-feature-branch estimate` の結果）> |
+| ファイル名 | <例: `<機能名>.md`（機能名はブランチ作成スキルの `estimate` の結果）> |
 
 ## コマンド
 
@@ -81,11 +84,34 @@ seabat-skills プラグインの feature-workflow 一式のプロファイルの
 
 - 端末の起動・ビルド・インストール・アプリ起動は、各操作スキルの「起動手順」に従う
 - テストで登録するデータの接頭辞: <例: `[test]`>（終了時にこの接頭辞のデータのみ削除する。既存データには触れない）
-- 失敗時スクリーンショットの保存先: <ディレクトリ>
+- 失敗時スクリーンショットの保存先: <ディレクトリ。テストケース集と同じディレクトリの下にすると、記録の証跡リンクが短くなる>
 
 ### 環境起因とみなす事象（差し戻さない）
 
 - <コード変更と無関係に起きる失敗（端末に接続できない、外部サービスの認証エラー等）>
+
+## リグレッション
+
+「リグレッションテスト」の行は `seabat-skills:feature-workflow` が読み、工程 7（リグレッションテスト）を行うかを決める。
+行・節がない、または値が空なら `しない`。`する` にするときは「役割とスキル」節に「リグレッション」行も書く（`しない` なら「リグレッション」行があっても使わない）。
+
+ほかの行は `seabat-skills:verify-regression` が読む（Android と iOS の両方を持つアプリ向け。「プラットフォーム」節に `android` と `ios` の行が必要。
+自前のリグレッションスキルを使う場合や、`しない` の場合は不要）。
+
+| 項目 | 値 |
+|---|---|
+| リグレッションテスト | <`する` / `しない`（既定: `しない`）> |
+| テストケース集 | <例: `.claude/testing/regression-test-cases.md`。`## Android` / `## iOS` の表を持つ。結果の記録先でもある。「更新運用」の直接更新してよい対象に入れる。初めて作るときは `seabat-skills:verify-regression` スキルに同梱の `test-cases-template.md` をコピーする> |
+| 画面と機能の情報源 | <例: 画面の実装ファイルの場所、操作スキルの手順書（画面遷移マップ）> |
+| 再発防止チェック | <例: 過去のデグレの再発防止ルールのファイルと、チェックの見出しの形式。なければ空欄> |
+
+### 影響範囲の求め方
+
+| 変更ファイル | 影響範囲の求め方 |
+|---|---|
+| <例: 画面の実装ファイル> | <例: その画面> |
+
+- 表がなければ、スキル既定の KMP 向けの求め方（画面・ViewModel・UseCase・Repository・DataSource・DB・ナビゲーション/DI・ビルド設定）で選ぶ
 
 ## commit
 
@@ -128,8 +154,9 @@ seabat-skills プラグインの feature-workflow 一式のプロファイルの
 
 | 役割 | スキル | 備考 |
 |---|---|---|
+| ブランチ作成 | <例: `seabat-skills:create-feature-branch`（Git Flow 向け。行がない・空ならこれを使う）> | <自前のスキルを使う場合は、`seabat-skills:feature-workflow` の「ブランチ作成スキルとの約束事」（`estimate <要件>` / `create <ブランチ名>`）を満たすこと> |
 | ルール検査 | <例: `seabat-skills:check-project-rule-compliance`> | `--base <起点ブランチ>` を渡せる |
-| リグレッション | <リグレッションテストのスキル> | 選定モード・実行モード（記録しない指定を含む）の呼び方（`seabat-skills:feature-workflow` の「リグレッションスキルとの約束事」を満たすこと） |
+| リグレッション | <例: `seabat-skills:verify-regression`（Android と iOS の両方を持つアプリ向け。「リグレッション」節が必要）> | <例: 選定モード `--affected --base <起点> --design <設計書>`、実行モード `<platform> <No.一覧> --skip-inventory --no-record`>（自前のスキルを使う場合は、選定モード・実行モード（記録しない指定を含む）の呼び方を書き、`seabat-skills:feature-workflow` の「リグレッションスキルとの約束事」を満たすこと） |
 | README 更新 | <例: `seabat-skills:update-readme`（「README」節が必要）> | <備考。実行条件のパスは「README 更新のきっかけ」節に書く。`seabat-skills:doc-updater` が /feature-workflow の工程 9 で `--no-confirm` を付けて呼ぶ> |
 | PR 作成 | <例: `seabat-skills:create-pr`> | ユーザーの確認後のみ |
 
