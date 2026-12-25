@@ -12,7 +12,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent, ToolSearch
 **目的は既存機能のデグレ確認**。今回の設計・実装が受け入れ条件を満たすかの確認（受け入れテスト）は
 `seabat-skills:verify-acceptance` が担い、本スキルはその後に実行する。
 
-プロジェクト固有の値は、プロジェクトの `.claude/feature-workflow.md`（プロファイル）から読む（本文には書かない）。
+プロジェクト固有の値は、プロジェクトの `.claude/seabat-skills-profile.md`（プロファイル。なければ旧名 `.claude/feature-workflow.md` を読み、改名を促す）から読む（本文には書かない）。
 
 | 値 | 読む場所 |
 |---|---|

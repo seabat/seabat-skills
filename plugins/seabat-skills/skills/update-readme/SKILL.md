@@ -8,7 +8,7 @@ allowed-tools: Read, Glob, Grep, Edit
 
 README の記述がプロジェクトの実態（情報源）と一致するよう、ずれている箇所だけを直す。
 どの README のどのセクションを管轄し、何を情報源にするかはプロジェクトごとに違うため、本文には書かず、
-プロジェクトのプロファイル `.claude/feature-workflow.md`（プロジェクトルートからの相対パス）の「README」節から読む。
+プロジェクトのプロファイル `.claude/seabat-skills-profile.md`（プロジェクトルートからの相対パス。なければ旧名 `.claude/feature-workflow.md` を読み、改名を促す）の「README」節から読む。
 
 出力はプロファイルの「基本」節の言語で書く（なければ依頼文の言語）。
 
