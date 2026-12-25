@@ -32,8 +32,16 @@ expect() {  # <名前> <期待の1行目> <期待の終了コード> [<出力に
 # アプリのコード節にも別のパスを置き、README 更新のきっかけ節だけを読むことを確かめる
 profile() {  # <パス行の値>
   mkdir -p .claude
-  printf '# p\n\n## アプリのコード\n\n| 項目 | 値 |\n|---|---|\n| パス | `app/src/` |\n\n## README 更新のきっかけ\n\n| 項目 | 値 |\n|---|---|\n| パス | %s |\n\n## 役割とスキル\n\n| パス | `docs/` |\n' "$1" > .claude/feature-workflow.md
+  printf '# p\n\n## アプリのコード\n\n| 項目 | 値 |\n|---|---|\n| パス | `app/src/` |\n\n## README 更新のきっかけ\n\n| 項目 | 値 |\n|---|---|\n| パス | %s |\n\n## 役割とスキル\n\n| パス | `docs/` |\n' "$1" > .claude/seabat-skills-profile.md
 }
+# 旧名 .claude/feature-workflow.md への切り替えと、改名の案内が出ないことの確認
+legacy() { mv .claude/seabat-skills-profile.md .claude/feature-workflow.md; }
+expect_no_note() {  # <名前>
+  local name=$1 out
+  out=$(bash "$SCRIPT" develop 2>&1); total=$((total + 1))
+  if printf '%s\n' "$out" | grep -q '^注意:'; then echo "✘ ${name}: 改名の案内が出た:"; printf '  %s\n' "$out"; fails=$((fails + 1)); else echo "✔ ${name}"; fi
+}
+
 
 reset_repo() {
   rm -rf "$WORK/r"; mkdir -p "$WORK/r"; cd "$WORK/r" || exit 1
@@ -49,6 +57,12 @@ mkdir -p .claude && echo old > .claude/dev-flow.md
 out=$(bash "$SCRIPT" develop 2>&1); rc=$?; total=$((total + 1))
 if [ $rc -eq 1 ] && [ "${out#ERROR:}" != "$out" ]; then echo "✔ 旧パスのプロファイルだけ"; else echo "✘ 旧パスのプロファイルだけ: rc=$rc $out"; fails=$((fails + 1)); fi
 rm .claude/dev-flow.md
+profile '`docs/`' && legacy && echo x >> docs/a.md
+expect "旧名のプロファイルだけ（読んで続け、改名を促す）" README_CHANGED 0 "注意: プロファイルが旧名 .claude/feature-workflow.md にある。.claude/seabat-skills-profile.md に改名する"
+profile '`build.gradle.kts`'
+expect "新旧が両方あれば新しい名前を読む" NO_README_CHANGE 0
+expect_no_note "新旧が両方あれば改名の案内を出さない"
+reset_repo
 profile '<README の情報源のパス。例: `.claude/`>'
 expect "テンプレートのまま" NO_LIST 0
 profile ''
@@ -63,7 +77,7 @@ echo x >> docs/a.md && git commit -qam doc
 expect "ディレクトリ配下（commit 済み）" README_CHANGED 0 docs/a.md
 
 reset_repo; profile '`.claude/`'
-expect "プロファイル自身の追加（untracked）" README_CHANGED 0 .claude/feature-workflow.md
+expect "プロファイル自身の追加（untracked）" README_CHANGED 0 .claude/seabat-skills-profile.md
 git add -A && git commit -qm profile
 echo y >> .claude/rules/a.md
 expect "未 commit の変更" README_CHANGED 0 .claude/rules/a.md

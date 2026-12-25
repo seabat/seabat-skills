@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # detect-app-change.sh
-# 起点ブランチからの差分（commit 済み・未 commit・untracked）が、プロファイル（.claude/feature-workflow.md）の
+# 起点ブランチからの差分（commit 済み・未 commit・untracked）が、プロファイル（.claude/seabat-skills-profile.md）の
 # 「アプリのコード」節のパスに触れるかを判定する。feature-workflow の進行役が工程 5・7 の前に実行する。
 #
 # 使い方: bash detect-app-change.sh <起点ブランチ>   （リポジトリ内で実行する）
@@ -11,6 +11,7 @@
 #   NO_APP_CHANGE    0  一覧に当たる変更がない → 工程 5・7 を省く
 #   NO_LIST          0  プロファイル・節・パスの一覧がない → 省かない
 #   ERROR: <理由>    1  引数・git の失敗 → 省かない
+#   （プロファイルが旧名 .claude/feature-workflow.md だけのときは、それを読み、最後に標準エラー出力へ「注意: …改名する」の1行を出す）
 #
 # 一覧の書き方: `/` で終わればルートからのディレクトリ、`/` を含まなければどの階層でも一致する
 # ファイル名、それ以外はルートからのファイルパス。各パスはバッククォートで囲む。
@@ -25,10 +26,16 @@ base_ref=$1
 root=$(git rev-parse --show-toplevel 2>/dev/null) || fail "git リポジトリの中で実行する"
 cd "$root" || fail "リポジトリのルートに移動できない"
 
-profile=.claude/feature-workflow.md
-# 旧名のプロファイルだけがある場合は、設定を読まずに進まないよう止める
+profile=.claude/seabat-skills-profile.md
+# 旧名 .claude/feature-workflow.md だけがある場合は、それを読んで続け、改名を促す。
+# 1行目の判定を崩さないよう、案内は終了時に標準エラー出力の最後へ出す
+if [ ! -f "$profile" ] && [ -f .claude/feature-workflow.md ]; then
+  profile=.claude/feature-workflow.md
+  trap 'echo "注意: プロファイルが旧名 .claude/feature-workflow.md にある。.claude/seabat-skills-profile.md に改名する" >&2' EXIT
+fi
+# さらに古い .claude/dev-flow.md だけがある場合は、設定を読まずに進まないよう止める
 if [ ! -f "$profile" ] && [ -f .claude/dev-flow.md ]; then
-  fail "プロファイルが旧パス .claude/dev-flow.md にある。.claude/feature-workflow.md に移す"
+  fail "プロファイルが旧パス .claude/dev-flow.md にある。.claude/seabat-skills-profile.md に移す"
 fi
 if [ ! -f "$profile" ]; then echo NO_LIST; exit 0; fi
 
