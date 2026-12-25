@@ -28,7 +28,9 @@ seabat-skills プラグインに収録しているスキル・エージェント
 
 ## スキル
 
-「プロファイル」は、各プロジェクトのルートに置く feature-workflow のプロファイル `.claude/feature-workflow.md` のことです（[feature-workflow のセットアップ手順](#feature-workflow-のセットアップ手順)）。
+「プロファイル」は、各プロジェクトのルートに置く seabat-skills のプロファイル `.claude/seabat-skills-profile.md` のことです（[feature-workflow のセットアップ手順](#feature-workflow-のセットアップ手順)）。
+feature-workflow を使わず、verify-regression・operate-android-app などを単独で使うプロジェクトも同じファイルに値を書きます。
+2.6.0 で `.claude/feature-workflow.md` から改名しました。旧名のファイルだけがあるプロジェクトでは、スキルは旧名を読んで続け、改名を促します（両方あれば新しい名前を使います）。
 
 ### feature-workflow と開発エージェントが使うスキル
 
@@ -99,7 +101,7 @@ feature-workflow の各工程を担うサブエージェントです。`seabat-s
 
 1. **プラグインを導入する** — [README](../README.md) の手順で `seabat-skills@seabat` をインストールします
 2. **プロファイルを置く** — テンプレート `plugins/seabat-skills/skills/feature-workflow/profile-template.md` を
-   プロジェクトルートの `.claude/feature-workflow.md` にコピーし、コマンド・端末・ブランチ規則・役割ごとのスキルなど、
+   プロジェクトルートの `.claude/seabat-skills-profile.md` にコピーし、コマンド・端末・ブランチ規則・役割ごとのスキルなど、
    プロジェクト固有の値を埋めます。各工程はこのファイルから値を読みます（プロファイルがないと、依存する工程を「未実施」として進めます）
    Git Flow（`develop`）を使わないプロジェクトは、「役割とスキル」節の「ブランチ作成」行に、feature-workflow の
    「ブランチ作成スキルとの約束事」を満たす自前のスキルを指定します（既定の `seabat-skills:create-feature-branch` は `develop` がないと止まります）

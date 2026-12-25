@@ -1,12 +1,12 @@
-# feature-workflow プロジェクトプロファイル（<プロジェクト名>）
+# seabat-skills プロジェクトプロファイル（<プロジェクト名>）
 
 <!--
-seabat-skills プラグインの feature-workflow 一式のプロファイルのテンプレート。プロジェクトルートの `.claude/feature-workflow.md` に
+seabat-skills プラグインのスキル・エージェントが読むプロファイルのテンプレート。プロジェクトルートの `.claude/seabat-skills-profile.md` に
 コピーし、`<…>` を埋める（使わない項目は空欄のままでよい）。このコメントはコピー後に削除してよい
 -->
 
-`seabat-skills:feature-workflow` と開発エージェント・汎用スキル（seabat-skills プラグイン）が読む、
-**このプロジェクト固有の値**をまとめたファイル。
+seabat-skills プラグインのスキル・エージェント（`seabat-skills:feature-workflow` 一式や、単独で使う verify-regression・
+operate-android-app 等）が読む、**このプロジェクト固有の値**をまとめたファイル。
 
 - 見出し（`## …`）と表の列名・項目名は各スキルが参照するため変更しないこと
 - 項目が存在しない・空欄の場合、その工程は「未実施（プロファイル未定義）」として報告し、フローは止めない
