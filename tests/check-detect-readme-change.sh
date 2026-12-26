@@ -31,15 +31,16 @@ expect() {  # <名前> <期待の1行目> <期待の終了コード> [<出力に
 
 # アプリのコード節にも別のパスを置き、README 更新のきっかけ節だけを読むことを確かめる
 profile() {  # <パス行の値>
-  mkdir -p .claude
-  printf '# p\n\n## アプリのコード\n\n| 項目 | 値 |\n|---|---|\n| パス | `app/src/` |\n\n## README 更新のきっかけ\n\n| 項目 | 値 |\n|---|---|\n| パス | %s |\n\n## 役割とスキル\n\n| パス | `docs/` |\n' "$1" > .claude/seabat-skills-profile.md
+  mkdir -p .claude/seabat-skills
+  printf '# p\n\n## アプリのコード\n\n| 項目 | 値 |\n|---|---|\n| パス | `app/src/` |\n\n## README 更新のきっかけ\n\n| 項目 | 値 |\n|---|---|\n| パス | %s |\n\n## 役割とスキル\n\n| パス | `docs/` |\n' "$1" > .claude/seabat-skills/profile.md
 }
-# 旧名 .claude/feature-workflow.md への切り替えと、改名の案内が出ないことの確認
-legacy() { mv .claude/seabat-skills-profile.md .claude/feature-workflow.md; }
+# 旧パスへの切り替えと、移動の案内が出ないことの確認
+legacy() { mv .claude/seabat-skills/profile.md "$1"; }  # <旧パス>
+note() { echo "注意: プロファイルが旧パス $1 にある。.claude/seabat-skills/profile.md に移す"; }  # <旧パス>
 expect_no_note() {  # <名前>
   local name=$1 out
   out=$(bash "$SCRIPT" develop 2>&1); total=$((total + 1))
-  if printf '%s\n' "$out" | grep -q '^注意:'; then echo "✘ ${name}: 改名の案内が出た:"; printf '  %s\n' "$out"; fails=$((fails + 1)); else echo "✔ ${name}"; fi
+  if printf '%s\n' "$out" | grep -q '^注意:'; then echo "✘ ${name}: 移動の案内が出た:"; printf '  %s\n' "$out"; fails=$((fails + 1)); else echo "✔ ${name}"; fi
 }
 
 
@@ -57,11 +58,24 @@ mkdir -p .claude && echo old > .claude/dev-flow.md
 out=$(bash "$SCRIPT" develop 2>&1); rc=$?; total=$((total + 1))
 if [ $rc -eq 1 ] && [ "${out#ERROR:}" != "$out" ]; then echo "✔ 旧パスのプロファイルだけ"; else echo "✘ 旧パスのプロファイルだけ: rc=$rc $out"; fails=$((fails + 1)); fi
 rm .claude/dev-flow.md
-profile '`docs/`' && legacy && echo x >> docs/a.md
-expect "旧名のプロファイルだけ（読んで続け、改名を促す）" README_CHANGED 0 "注意: プロファイルが旧名 .claude/feature-workflow.md にある。.claude/seabat-skills-profile.md に改名する"
+profile '`docs/`' && legacy .claude/seabat-skills-profile.md && echo x >> docs/a.md
+expect "旧パス .claude/seabat-skills-profile.md だけ（読んで続け、移動を促す）" README_CHANGED 0 "$(note .claude/seabat-skills-profile.md)"
+mv .claude/seabat-skills-profile.md .claude/feature-workflow.md
+expect "旧パス .claude/feature-workflow.md だけ（読んで続け、移動を促す）" README_CHANGED 0 "$(note .claude/feature-workflow.md)"
+# 旧パス2つが同時にあれば .claude/seabat-skills-profile.md を読む（.claude/feature-workflow.md と結果が分かれるパスにする）
+profile '`build.gradle.kts`' && legacy .claude/seabat-skills-profile.md
+expect "旧パス2つが両方あれば .claude/seabat-skills-profile.md を読み、移動を促す" NO_README_CHANGE 0 "$(note .claude/seabat-skills-profile.md)"
+# 新しいパスと .claude/seabat-skills-profile.md が同時にあれば新しいパスを読む
+rm .claude/seabat-skills-profile.md
+profile '`docs/`' && legacy .claude/seabat-skills-profile.md && profile '`build.gradle.kts`'
+expect "新しいパスと .claude/seabat-skills-profile.md が両方あれば新しいパスを読む" NO_README_CHANGE 0
+expect_no_note "新しいパスと .claude/seabat-skills-profile.md が両方あれば移動の案内を出さない"
+rm .claude/seabat-skills-profile.md
 profile '`build.gradle.kts`'
-expect "新旧が両方あれば新しい名前を読む" NO_README_CHANGE 0
-expect_no_note "新旧が両方あれば改名の案内を出さない"
+expect "新旧が両方あれば新しいパスを読む" NO_README_CHANGE 0
+expect_no_note "新旧が両方あれば移動の案内を出さない"
+rm .claude/feature-workflow.md
+expect_no_note "新しいパスだけなら移動の案内を出さない"
 reset_repo
 profile '<README の情報源のパス。例: `.claude/`>'
 expect "テンプレートのまま" NO_LIST 0
@@ -77,7 +91,7 @@ echo x >> docs/a.md && git commit -qam doc
 expect "ディレクトリ配下（commit 済み）" README_CHANGED 0 docs/a.md
 
 reset_repo; profile '`.claude/`'
-expect "プロファイル自身の追加（untracked）" README_CHANGED 0 .claude/seabat-skills-profile.md
+expect "プロファイル自身の追加（untracked）" README_CHANGED 0 .claude/seabat-skills/profile.md
 git add -A && git commit -qm profile
 echo y >> .claude/rules/a.md
 expect "未 commit の変更" README_CHANGED 0 .claude/rules/a.md
