@@ -18,7 +18,9 @@ seabat-skills プラグインに収録しているスキル・エージェント
 /replace-app-icons              # 画像 2 枚と背景色を指定してアプリアイコンを差し替える
 /refine-kotlin             # 解析対象のファイル・ディレクトリを指定して改善提案を受ける
 /create-pr                  # 現在のブランチから PR を作成する
+/start-release-branch 1.5.0   # develop の先頭から release/1.5.0 を作る
 /create-pr-to-release       # バージョン確認・リリースノート作成のうえ release ブランチへ PR を作成する
+/finish-release-branch       # release ブランチを main・develop へ PR し、マージ後にタグを付けて消す
 /increment-app-version 1.5.0    # Android と iOS のアプリバージョンを 1.5.0 に更新して commit する
 /verify-regression --affected   # 差分の影響を受けるリグレッションケースを選ぶ
 /operate-android-app        # Android アプリの画面を操作して動作を確かめる
@@ -68,7 +70,9 @@ git mv .claude/seabat-skills-profile.md .claude/seabat-skills/profile.md   # 旧
 | スキル | 説明 | 前提 |
 |---|---|---|
 | `/seabat-skills:increment-app-version` | KMP / CMP プロジェクトの Android（`versionCode` / `versionName`）と iOS（`CURRENT_PROJECT_VERSION` / `MARKETING_VERSION`）のアプリバージョンを同じ値に更新し、対象ファイルだけを commit する。対象はプロジェクトから自動検出し、対象ファイルにあるバージョンの記載はすべて同じ値に揃える（変数参照で書かれたバージョンは対象外）。引数なしならマイナー +1 の案を示す。push・PR は行わない。バージョン更新の依頼か `/seabat-skills:create-pr-to-release` から起動する（バージョン更新を求められていない作業の途中では起動しない） | KMP / CMP プロジェクト、`git`、`python3` |
+| `/seabat-skills:start-release-branch` | Git Flow のリリースの開始。開発ブランチ（`develop`）の先頭から `release/X.Y.Z` を作って origin に push する（push の前に確認する）。版は引数か、前回のリリース（GitHub Release、なければタグ）のマイナー +1 の案を確認して決める。同名のブランチ・タグがある、前回より新しくない版は止まる。版の更新とリリースノートは作らない（作成後に `/seabat-skills:create-pr-to-release` で行う） | `git`、Git Flow の開発ブランチ。前回のリリースを GitHub Release から求める場合は認証済みの `gh` CLI |
 | `/seabat-skills:create-pr-to-release` | Git Flow のリリース準備。本番ブランチとアプリバージョンを比べ、上げていなければ `seabat-skills:increment-app-version` で上げる。前回リリースからの差分でストア向けリリースノートを作り、前回分と同じ場所に保存して commit する（前回分が見つからなければ保存先を尋ねる）。マージ先の release ブランチを実行者に確認してから push し、PR を作る（push・PR の前に確認する） | KMP / CMP プロジェクト、`git`、認証済みの `gh` CLI、`python3` |
+| `/seabat-skills:finish-release-branch` | Git Flow のリリースの終了。1回目は release ブランチから本番ブランチ（`main`）・開発ブランチ（`develop`）への PR を作って止まる（マージは人が行う）。マージ後の2回目は、前回の GitHub Release と同じ形（名前の `v` の有無・Release の名前・自動生成の本文）でタグを付け、release ブランチを消す（前例がなければ尋ねる）。進み具合は同梱のスクリプトが判定し、PR・タグ・削除のそれぞれの前に確認する | `git`、認証済みの `gh` CLI、`python3` |
 
 ### その他のスキル
 
