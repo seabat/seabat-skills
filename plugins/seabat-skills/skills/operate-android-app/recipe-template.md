@@ -1,7 +1,7 @@
 # <アプリ名> Android 操作レシピ
 
 <!--
-seabat-skills:operate-android-app の操作レシピのひな形。プロジェクトにコピーし、プロファイル `.claude/seabat-skills-profile.md` の
+seabat-skills:operate-android-app の操作レシピのひな形。プロジェクトにコピーし（例: `.claude/seabat-skills/operate-android-app/recipe.md`）、プロファイル `.claude/seabat-skills/profile.md` の
 「プラットフォーム」節の `android` の行の「操作レシピ」列にそのパスを書く。このコメントと `<…>` のプレースホルダーは、プロジェクトの値に置き換える。
 
 - 「起動手順」節は、受け入れテスト（seabat-skills:verify-acceptance）・リグレッションテスト（seabat-skills:verify-regression）が

@@ -1,7 +1,7 @@
 # リグレッションテストケース
 
 <!--
-verify-regression のテストケース集のひな形。プロジェクトにコピーし、プロファイル `.claude/seabat-skills-profile.md` の
+verify-regression のテストケース集のひな形。プロジェクトにコピーし（例: `.claude/seabat-skills/verify-regression/test-cases.md`）、プロファイル `.claude/seabat-skills/profile.md` の
 「リグレッション」節の「テストケース集」にそのパスを書く。このコメントと下の例の行は消してよい。
 
 書き方の決まり（verify-regression はこの形を前提に読み書きする）:

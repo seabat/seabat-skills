@@ -1,8 +1,10 @@
 # seabat-skills プロジェクトプロファイル（<プロジェクト名>）
 
 <!--
-seabat-skills プラグインのスキル・エージェントが読むプロファイルのテンプレート。プロジェクトルートの `.claude/seabat-skills-profile.md` に
+seabat-skills プラグインのスキル・エージェントが読むプロファイルのテンプレート。プロジェクトルートの `.claude/seabat-skills/profile.md` に
 コピーし、`<…>` を埋める（使わない項目は空欄のままでよい）。このコメントはコピー後に削除してよい
+seabat-skills の設定は `.claude/seabat-skills/` にまとめ、1つのスキルだけが使う設定（操作レシピ・テストケース集など）は
+スキル名のフォルダ（例: `.claude/seabat-skills/<スキル名>/`）に、複数のスキルが使う設定（このファイル・スクリーンショット）は直下に置く
 -->
 
 seabat-skills プラグインのスキル・エージェント（`seabat-skills:feature-workflow` 一式や、単独で使う verify-regression・
@@ -80,11 +82,11 @@ operate-android-app 等）が読む、**このプロジェクト固有の値**�
 
 | プラットフォーム | 標準端末 | 物理端末 | 操作スキル | 操作レシピ |
 |---|---|---|---|---|
-| <プラットフォーム名> | <エミュレータ・シミュレータ等の名前> | <例: `--device <platform>` 指定時のみ使用可 / 非対応> | <端末を操作するスキル。例: `seabat-skills:operate-android-app` / `seabat-skills:operate-ios-app`、または自前のスキル> | <操作スキルが読むプロジェクトの手順書のパス（起動手順・画面遷移マップ）。ひな形は各操作スキルに同梱の `recipe-template.md`。自前のスキルで不要なら空欄> |
+| <プラットフォーム名> | <エミュレータ・シミュレータ等の名前> | <例: `--device <platform>` 指定時のみ使用可 / 非対応> | <端末を操作するスキル。例: `seabat-skills:operate-android-app` / `seabat-skills:operate-ios-app`、または自前のスキル> | <操作スキルが読むプロジェクトの手順書のパス（起動手順・画面遷移マップ）。ひな形は各操作スキルに同梱の `recipe-template.md`。例: `.claude/seabat-skills/operate-android-app/recipe.md`。自前のスキルで不要なら空欄> |
 
 - 端末の起動・ビルド・インストール・アプリ起動は、各操作スキル（seabat-skills の操作スキルでは操作レシピ）の「起動手順」に従う
 - テストで登録するデータの接頭辞: <例: `[test]`>（終了時にこの接頭辞のデータのみ削除する。既存データには触れない）
-- 失敗時スクリーンショットの保存先: <ディレクトリ。テストケース集と同じディレクトリの下にすると、記録の証跡リンクが短くなる>
+- 失敗時スクリーンショットの保存先: <ディレクトリ。例: `.claude/seabat-skills/screenshots/`（verify-regression と verify-acceptance が共有するため直下に置き、git の管理対象外にする）>
 
 ### 環境起因とみなす事象（差し戻さない）
 
@@ -101,7 +103,7 @@ operate-android-app 等）が読む、**このプロジェクト固有の値**�
 | 項目 | 値 |
 |---|---|
 | リグレッションテスト | <`する` / `しない`（既定: `しない`）> |
-| テストケース集 | <例: `.claude/testing/regression-test-cases.md`。`## Android` / `## iOS` の表を持つ。結果の記録先でもある。「更新運用」の直接更新してよい対象に入れる。初めて作るときは `seabat-skills:verify-regression` スキルに同梱の `test-cases-template.md` をコピーする> |
+| テストケース集 | <例: `.claude/seabat-skills/verify-regression/test-cases.md`。`## Android` / `## iOS` の表を持つ。結果の記録先でもある。「更新運用」の直接更新してよい対象に入れる。初めて作るときは `seabat-skills:verify-regression` スキルに同梱の `test-cases-template.md` をコピーする> |
 | 画面と機能の情報源 | <例: 画面の実装ファイルの場所、操作レシピ（画面遷移マップ）> |
 | 再発防止チェック | <例: 過去のデグレの再発防止ルールのファイルと、チェックの見出しの形式。なければ空欄> |
 
