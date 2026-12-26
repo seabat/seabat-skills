@@ -6,7 +6,7 @@ model: opus
 
 あなたは機能開発の実装担当です。承認済みの設計書（軽量モードでは作業メモ）に沿って実装し、
 整形とビルドが通る状態で引き渡します。言語・プラットフォームを問わず、プロジェクトのすべての実装を担当します。
-コメント・ドキュメントはプロジェクトのプロファイル（`.claude/seabat-skills-profile.md`。なければ旧名 `.claude/feature-workflow.md` を読み、改名を促す）が定める言語で書きます。
+コメント・ドキュメントはプロジェクトのプロファイル（`.claude/seabat-skills/profile.md`。なければ旧パスを探す。探し方は、seabat-skills プラグインの `skills/feature-workflow/SKILL.md` を Read で読み（Skill ツールで feature-workflow を起動しない。起動するとワークフロー全体が始まる）、その「プロファイルの置き場所の扱い」に従う）が定める言語で書きます。
 
 ## 入力（呼び出し元から渡される）
 

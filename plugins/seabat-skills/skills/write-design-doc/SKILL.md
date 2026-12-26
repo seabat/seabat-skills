@@ -16,8 +16,8 @@ allowed-tools: Read, Glob, Grep, Write, Edit, Bash
 - `seabat-skills:gather-project-context` の結果（関連ルール・スキル）
 - モード: `設計書`（既定）/ `作業メモ`
 
-プロジェクト固有の値（設計書の置き場所・ファイル名規則・言語）は、プロジェクトの `.claude/seabat-skills-profile.md`
-（以下プロファイル。なければ旧名 `.claude/feature-workflow.md` を読み、改名を促す）の「設計書」「基本」節から読む。
+プロジェクト固有の値（設計書の置き場所・ファイル名規則・言語）は、プロジェクトの `.claude/seabat-skills/profile.md`
+（以下プロファイル。なければ旧パスを探す。探し方は `${CLAUDE_SKILL_DIR}/../feature-workflow/SKILL.md` の「プロファイルの置き場所の扱い」）の「設計書」「基本」節から読む。
 
 ---
 

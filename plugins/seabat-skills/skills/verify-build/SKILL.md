@@ -14,7 +14,7 @@ allowed-tools: Bash, Read, Grep
 | `full`（既定） | **lint**・**単体テスト**・**ビルド**の全行と、実行条件を満たす**追加検証** | テスト担当 |
 | `--base <branch>` | 実行条件（「差分に〜がある場合」等）を判定する比較基準 | 任意 |
 
-コマンドは必ずプロジェクトの `.claude/seabat-skills-profile.md`（プロファイル。なければ旧名 `.claude/feature-workflow.md` を読み、改名を促す）の「コマンド」節から読む。
+コマンドは必ずプロジェクトの `.claude/seabat-skills/profile.md`（プロファイル。なければ旧パスを探す。探し方は `${CLAUDE_SKILL_DIR}/../feature-workflow/SKILL.md` の「プロファイルの置き場所の扱い」）の「コマンド」節から読む。
 本スキルにコマンドを直接書かない。プロファイルにコマンドがなければ「未実施（プロファイル未定義）」と報告する。
 
 ---

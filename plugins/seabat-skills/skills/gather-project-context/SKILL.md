@@ -18,9 +18,8 @@ allowed-tools: Read, Glob, Grep, Bash
 
 ## ステップ1: プロファイルを読む
 
-プロジェクトの `.claude/seabat-skills-profile.md`（プロファイル。なければ旧名 `.claude/feature-workflow.md` を読み、
-改名を促す）を読む。旧パス `.claude/dev-flow.md` だけがある場合は、
-`.claude/seabat-skills-profile.md` に移すよう伝えて止まる。どれも存在しない場合は「プロファイルなし」と記録し、
+プロジェクトの `.claude/seabat-skills/profile.md`（プロファイル。なければ旧パスを探す。探し方は `${CLAUDE_SKILL_DIR}/../feature-workflow/SKILL.md` の「プロファイルの置き場所の扱い」）を読む（さらに古い `.claude/dev-flow.md` だけがある場合は、同じ箇所の扱いに従って止まる）。
+どれも存在しない場合は「プロファイルなし」と記録し、
 以降は CLAUDE.md とルールディレクトリだけで判断する（工程は止めない）。
 
 ## ステップ2: ルールの候補を集める

@@ -9,7 +9,7 @@ allowed-tools: Read, Glob, Bash
 プロジェクトのルールディレクトリに定義されたルールに、現在の差分が準拠しているかを静的にレビューする。
 **このスキルは修正を行わない**（指摘と修正案の提示のみ）。
 
-プロジェクト固有の値は、プロジェクトの `.claude/seabat-skills-profile.md`（プロファイル。なければ旧名 `.claude/feature-workflow.md` を読み、改名を促す）から読む。
+プロジェクト固有の値は、プロジェクトの `.claude/seabat-skills/profile.md`（プロファイル。なければ旧パスを探す。探し方は `${CLAUDE_SKILL_DIR}/../feature-workflow/SKILL.md` の「プロファイルの置き場所の扱い」）から読む。
 
 | 値 | 読む場所 | プロファイル・項目がない場合 |
 |---|---|---|

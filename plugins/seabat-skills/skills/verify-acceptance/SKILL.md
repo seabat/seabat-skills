@@ -10,7 +10,7 @@ allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Skill, ToolSearch
 既存機能のデグレ確認（リグレッション）は本スキルの範囲外で、プロファイルの「リグレッション」スキルが担う。
 
 プロジェクト固有の値（プラットフォーム・標準端末・操作スキル・テストデータの接頭辞・スクリーンショットの保存先・
-環境起因とみなす事象）は、プロジェクトの `.claude/seabat-skills-profile.md`（プロファイル。なければ旧名 `.claude/feature-workflow.md` を読み、改名を促す）の「プラットフォーム」節から読む。
+環境起因とみなす事象）は、プロジェクトの `.claude/seabat-skills/profile.md`（プロファイル。なければ旧パスを探す。探し方は `${CLAUDE_SKILL_DIR}/../feature-workflow/SKILL.md` の「プロファイルの置き場所の扱い」）の「プラットフォーム」節から読む。
 
 ## 引数
 
