@@ -10,10 +10,9 @@
 # 出力（1行目）と終了コード:
 #   README_CHANGED    0  一覧に当たる変更がある（2行目以降に当たったパス）→ README を更新する
 #   NO_README_CHANGE  0  一覧に当たる変更がない → 提案もなければ工程 9 を省く
-#   NO_LIST           0  プロファイル・節・パスの一覧がない → 省かない
-#   ERROR: <理由>     1  引数・git の失敗 → 省かない
-#   （プロファイルが旧パス .claude/seabat-skills-profile.md・.claude/feature-workflow.md だけのときは、それを読み、
-#    最後に標準エラー出力へ「注意: …移す」の1行を出す）
+#   NO_LIST           0  節・パスの一覧がない → 省かない
+#   ERROR: <理由>     1  プロファイルがない（.claude/seabat-skills/profile.md。旧パスのファイルは読まない）・
+#                      引数・git の失敗 → 省かない
 #
 # 一覧の書き方: `/` で終わればルートからのディレクトリ、`/` を含まなければどの階層でも一致する
 # ファイル名、それ以外はルートからのファイルパス。各パスはバッククォートで囲む。
@@ -29,22 +28,8 @@ root=$(git rev-parse --show-toplevel 2>/dev/null) || fail "git リポジトリ�
 cd "$root" || fail "リポジトリのルートに移動できない"
 
 profile=.claude/seabat-skills/profile.md
-# 旧パス（.claude/seabat-skills-profile.md・.claude/feature-workflow.md）だけがある場合は、それを読んで続け、移動を促す。
-# 1行目の判定を崩さないよう、案内は終了時に標準エラー出力の最後へ出す
-if [ ! -f "$profile" ]; then
-  for legacy in .claude/seabat-skills-profile.md .claude/feature-workflow.md; do
-    if [ -f "$legacy" ]; then
-      profile=$legacy
-      trap 'echo "注意: プロファイルが旧パス ${profile} にある。.claude/seabat-skills/profile.md に移す" >&2' EXIT
-      break
-    fi
-  done
-fi
-# さらに古い .claude/dev-flow.md だけがある場合は、設定を読まずに進まないよう止める
-if [ ! -f "$profile" ] && [ -f .claude/dev-flow.md ]; then
-  fail "プロファイルが旧パス .claude/dev-flow.md にある。.claude/seabat-skills/profile.md に移す"
-fi
-if [ ! -f "$profile" ]; then echo NO_LIST; exit 0; fi
+# 新しい場所になければ止まる。旧パス（.claude/seabat-skills-profile.md など）のファイルは読まない
+[ -f "$profile" ] || fail "プロファイルを .claude/seabat-skills/profile.md に置く（旧パス .claude/seabat-skills-profile.md などにある場合は移す）"
 
 # 「## README 更新のきっかけ」節の「| パス |」行から、バッククォートで囲んだパスを取り出す。
 # 値が `<` で始まる（テンプレートのまま）なら一覧なしとみなす
