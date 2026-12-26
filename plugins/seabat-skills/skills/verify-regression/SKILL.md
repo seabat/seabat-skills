@@ -12,7 +12,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent, ToolSearch
 **目的は既存機能のデグレ確認**。今回の設計・実装が受け入れ条件を満たすかの確認（受け入れテスト）は
 `seabat-skills:verify-acceptance` が担い、本スキルはその後に実行する。
 
-プロジェクト固有の値は、プロジェクトの `.claude/seabat-skills/profile.md`（プロファイル。なければ旧パスを探す。探し方は `${CLAUDE_SKILL_DIR}/../feature-workflow/SKILL.md` の「プロファイルの置き場所の扱い」）から読む（本文には書かない）。
+プロジェクト固有の値は、プロジェクトの `.claude/seabat-skills/profile.md`（プロファイル。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない）から読む（本文には書かない）。
 
 | 値 | 読む場所 |
 |---|---|
@@ -51,7 +51,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent, ToolSearch
 
 次のいずれかに当たれば、理由を示して止まる。どのファイルも変更しない。
 
-- プロファイルがない、または「リグレッション」節にテストケース集の行がない（値が空を含む）
+- 「リグレッション」節にテストケース集の行がない（値が空を含む）
   → 理由と、ひな形（`seabat-skills:feature-workflow` スキルに同梱の `profile-template.md`）の「リグレッション」節を案内する
 - 「プラットフォーム」節に `android` と `ios` の両方の行がない → 本スキルが Android と iOS の両方を持つアプリ向けであることを伝える
 - 引数のプラットフォームが `android` / `ios` 以外

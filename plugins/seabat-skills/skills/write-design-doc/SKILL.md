@@ -17,7 +17,7 @@ allowed-tools: Read, Glob, Grep, Write, Edit, Bash
 - モード: `設計書`（既定）/ `作業メモ`
 
 プロジェクト固有の値（設計書の置き場所・ファイル名規則・言語）は、プロジェクトの `.claude/seabat-skills/profile.md`
-（以下プロファイル。なければ旧パスを探す。探し方は `${CLAUDE_SKILL_DIR}/../feature-workflow/SKILL.md` の「プロファイルの置き場所の扱い」）の「設計書」「基本」節から読む。
+（以下プロファイル。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない）の「設計書」「基本」節から読む。
 
 ---
 

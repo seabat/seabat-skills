@@ -18,9 +18,8 @@ allowed-tools: Read, Glob, Grep, Bash
 
 ## ステップ1: プロファイルを読む
 
-プロジェクトの `.claude/seabat-skills/profile.md`（プロファイル。なければ旧パスを探す。探し方は `${CLAUDE_SKILL_DIR}/../feature-workflow/SKILL.md` の「プロファイルの置き場所の扱い」）を読む（さらに古い `.claude/dev-flow.md` だけがある場合は、同じ箇所の扱いに従って止まる）。
-どれも存在しない場合は「プロファイルなし」と記録し、
-以降は CLAUDE.md とルールディレクトリだけで判断する（工程は止めない）。
+プロジェクトの `.claude/seabat-skills/profile.md`（プロファイル）を読む。
+なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない（ステップ2以降に進まない）。
 
 ## ステップ2: ルールの候補を集める
 
@@ -51,7 +50,6 @@ allowed-tools: Read, Glob, Grep, Bash
 
 ```markdown
 ## プロジェクト文脈
-- プロファイル: あり / なし
 - 関連ルール:
   | ルール | 選んだ理由 | 要点 |
   |---|---|---|

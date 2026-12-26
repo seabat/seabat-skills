@@ -8,7 +8,7 @@ allowed-tools: Read, Glob, Grep, Edit
 
 README の記述がプロジェクトの実態（情報源）と一致するよう、ずれている箇所だけを直す。
 どの README のどのセクションを管轄し、何を情報源にするかはプロジェクトごとに違うため、本文には書かず、
-プロジェクトのプロファイル `.claude/seabat-skills/profile.md`（プロジェクトルートからの相対パス。なければ旧パスを探す。探し方は `${CLAUDE_SKILL_DIR}/../feature-workflow/SKILL.md` の「プロファイルの置き場所の扱い」）の「README」節から読む。
+プロジェクトのプロファイル `.claude/seabat-skills/profile.md`（プロジェクトルートからの相対パス。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない）の「README」節から読む。
 
 出力はプロファイルの「基本」節の言語で書く（なければ依頼文の言語）。
 
@@ -20,7 +20,7 @@ README の記述がプロジェクトの実態（情報源）と一致するよ�
 
 ## 手順
 
-1. **プロファイルの「README」節を読む。** プロファイルがない、または「README」節がなければ、その理由と、プロファイルの
+1. **プロファイルの「README」節を読む。** 「README」節がなければ、その理由と、プロファイルの
    テンプレート（`seabat-skills:feature-workflow` スキルに同梱の `profile-template.md`）の「README」節を案内して止まる。
    どのファイルも変更しない（管轄を推測すると、手で管理しているセクションを書き換えるおそれがあるため）
 2. 節の表にある README と情報源を読む
