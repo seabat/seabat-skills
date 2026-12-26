@@ -75,16 +75,16 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
 | ルール・スキル更新 | `seabat-skills:update-rules` | スキル |
 
 プロジェクト固有の設定（コマンド・端末・ブランチ規則・役割ごとのスキル）は、プロファイル
-`.claude/seabat-skills-profile.md`（プロジェクトルートからの相対パス）にある。**最初に読むこと。**
-プロファイルの置き場所の扱いは次のとおり（seabat-skills のスキル・エージェント・スクリプトに共通。各スキルの本文では
-「なければ旧名 `.claude/feature-workflow.md` を読み、改名を促す」とだけ書く）。
+`.claude/seabat-skills/profile.md`（プロジェクトルートからの相対パス）にある。**最初に読むこと。**
 
-- `.claude/seabat-skills-profile.md` があれば、それを読む（旧名のファイルが同時にあっても新しい名前を使う）
-- 旧名 `.claude/feature-workflow.md` だけがある場合は、それを読んで続け、「`.claude/feature-workflow.md` を
-  `.claude/seabat-skills-profile.md` に改名してください」と伝える
-- さらに古い `.claude/dev-flow.md` だけがある場合は、`.claude/seabat-skills-profile.md` に移すよう伝えて止まる
-- どれも存在しない場合は、その旨と、プロファイルのテンプレート `${CLAUDE_SKILL_DIR}/profile-template.md` の場所を
-  ユーザーに伝えたうえで、プロファイルに依存する工程を「未実施」として進める
+**プロファイルの置き場所の扱い**（seabat-skills のスキル・エージェント・スクリプトに共通）:
+
+| プロジェクトの状態 | 動き |
+|---|---|
+| `.claude/seabat-skills/profile.md` がある（旧パスのファイルが同時にあっても） | それを読んで続ける |
+| `.claude/seabat-skills/profile.md` がない | 作業を始めずに止まり、次の案内を出す。旧パスのファイルは読まない（あるかどうかも調べない） |
+
+> プロファイルを `.claude/seabat-skills/profile.md` に置いてください（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）
 
 ---
 
@@ -122,7 +122,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
 
 ## 0. 準備
 
-1. プロファイルを読む（ない場合は、ない旨とテンプレート `${CLAUDE_SKILL_DIR}/profile-template.md` の場所を伝える）
+1. プロファイルを読む（ない場合は、上の案内とテンプレート `${CLAUDE_SKILL_DIR}/profile-template.md` の場所を伝えて止まる）
    - **リグレッションテストの設定を確かめる**: プロファイルの「リグレッション」節の「リグレッションテスト」の値（`する` / `しない`）で決める。
      節・項目がない、または値が空なら `しない`（リグレッションテストは端末とテストケース集の準備が要るため、用意したプロジェクトだけが有効にする）。
      `しない` なら、「役割とスキル」節に「リグレッション」行があっても使わない

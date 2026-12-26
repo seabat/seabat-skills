@@ -9,8 +9,8 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 開発を重ねるほどルールとスキルが育つようにする仕組み。ただしルールは自動レビュー（commit の可否）の
 判定基準にもなるため、**承認なしに書き換えない**。
 
-更新対象の区分（直接更新してよいもの / 承認が必要なもの）は、プロジェクトの `.claude/seabat-skills-profile.md`
-（プロファイル。なければ旧名 `.claude/feature-workflow.md` を読み、改名を促す）の「更新運用」節から読む。プロファイルがなければ、すべて承認が必要とみなす。
+更新対象の区分（直接更新してよいもの / 承認が必要なもの）は、プロジェクトの `.claude/seabat-skills/profile.md`
+（プロファイル。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない）の「更新運用」節から読む。
 
 ## 引数
 

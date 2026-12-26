@@ -28,9 +28,18 @@ seabat-skills プラグインに収録しているスキル・エージェント
 
 ## スキル
 
-「プロファイル」は、各プロジェクトのルートに置く seabat-skills のプロファイル `.claude/seabat-skills-profile.md` のことです（[feature-workflow のセットアップ手順](#feature-workflow-のセットアップ手順)）。
+「プロファイル」は、各プロジェクトのルートに置く seabat-skills のプロファイル `.claude/seabat-skills/profile.md` のことです（[feature-workflow のセットアップ手順](#feature-workflow-のセットアップ手順)）。
 feature-workflow を使わず、verify-regression・operate-android-app などを単独で使うプロジェクトも同じファイルに値を書きます。
-2.6.1 で `.claude/feature-workflow.md` から改名しました。旧名のファイルだけがあるプロジェクトでは、スキルは旧名を読んで続け、改名を促します（両方あれば新しい名前を使います）。
+seabat-skills の設定は `.claude/seabat-skills/` にまとめます。1つのスキルだけが使う設定（操作レシピ・テストケース集など）はスキル名のフォルダ（例: `.claude/seabat-skills/verify-regression/test-cases.md`）に、複数のスキルが使う設定（プロファイル・失敗時スクリーンショット）は直下に置きます。プロファイル以外の場所はプロファイルに書いたパスで決まるため、この配置は推奨です。
+
+3.0.0 でプロファイルを `.claude/seabat-skills/profile.md` に移しました（2.6.1〜2.6.x は `.claude/seabat-skills-profile.md`、2.6.0 までは `.claude/feature-workflow.md`、それより前は `.claude/dev-flow.md`）。
+旧パスのファイルは読まれません。`.claude/seabat-skills/profile.md` がないと、プロファイルを読むスキル・エージェントは作業を始めずに止まり、移すよう案内します（差分判定スクリプトは `ERROR` で止まります）。プラグインを更新したら、使う前に移してください。
+移すには、プロジェクトで次を実行して commit します。
+
+```bash
+mkdir -p .claude/seabat-skills
+git mv .claude/seabat-skills-profile.md .claude/seabat-skills/profile.md   # 旧パスが .claude/feature-workflow.md・.claude/dev-flow.md なら、そのファイルを移す
+```
 
 ### feature-workflow と開発エージェントが使うスキル
 
@@ -101,8 +110,8 @@ feature-workflow の各工程を担うサブエージェントです。`seabat-s
 
 1. **プラグインを導入する** — [README](../README.md) の手順で `seabat-skills@seabat` をインストールします
 2. **プロファイルを置く** — テンプレート `plugins/seabat-skills/skills/feature-workflow/profile-template.md` を
-   プロジェクトルートの `.claude/seabat-skills-profile.md` にコピーし、コマンド・端末・ブランチ規則・役割ごとのスキルなど、
-   プロジェクト固有の値を埋めます。各工程はこのファイルから値を読みます（プロファイルがないと、依存する工程を「未実施」として進めます）
+   プロジェクトルートの `.claude/seabat-skills/profile.md` にコピーし、コマンド・端末・ブランチ規則・役割ごとのスキルなど、
+   プロジェクト固有の値を埋めます。各工程はこのファイルから値を読みます（プロファイルがないと、スキル・エージェントは止まります）
    Git Flow（`develop`）を使わないプロジェクトは、「役割とスキル」節の「ブランチ作成」行に、feature-workflow の
    「ブランチ作成スキルとの約束事」を満たす自前のスキルを指定します（既定の `seabat-skills:create-feature-branch` は `develop` がないと止まります）
 3. **README の更新を設定する**（README を自動で更新する場合）— プロファイルの「README」「README 更新のきっかけ」節を埋め、
