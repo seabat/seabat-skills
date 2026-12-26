@@ -72,6 +72,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
 | 設計書・作業メモ | `seabat-skills:write-design-doc` | スキル |
 | 起点推定・ブランチ作成 | プロファイルの「役割とスキル」節の「ブランチ作成」行のスキル。行がない・空なら `seabat-skills:create-feature-branch`（Git Flow 向け）。以下「ブランチ作成スキル」 | スキル |
 | commit | `seabat-skills:commit-changes` | スキル |
+| プロファイルの作成 | `seabat-skills:sync-project-profile` | スキル |
 | ルール・スキル更新 | `seabat-skills:update-rules` | スキル |
 
 プロジェクト固有の設定（コマンド・端末・ブランチ規則・役割ごとのスキル）は、プロファイル
@@ -84,7 +85,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
 | `.claude/seabat-skills/profile.md` がある（旧パスのファイルが同時にあっても） | それを読んで続ける |
 | `.claude/seabat-skills/profile.md` がない | 作業を始めずに止まり、次の案内を出す。旧パスのファイルは読まない（あるかどうかも調べない） |
 
-> プロファイルを `.claude/seabat-skills/profile.md` に置いてください（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）
+> プロファイルを `.claude/seabat-skills/profile.md` に置いてください。`/seabat-skills:sync-project-profile` で作れます（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）
+
+このスキル（feature-workflow）自身は、ない場合に止まらず、工程 0 でプロファイルを作ってから続ける。
 
 ---
 
@@ -101,10 +104,10 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
 ## 全体の流れ
 
 ```
-0. 準備: プロファイルを読む / モード判定 / 起点推定
+0. 準備: プロファイルを読む（なければ確認して作る）/ モード判定 / 起点推定
 1. 設計: seabat-skills:feature-designer（軽量モードは作業メモモード）
 ★ 設計の承認
-2. ブランチ作成 / 承認済みのルール更新を反映
+2. ブランチ作成 / 工程 0 で作ったプロファイルの commit / 承認済みのルール更新を反映
 3. 実装: seabat-skills:feature-implementer
 4. レビュー: seabat-skills:code-reviewer
 ★ 推奨の指摘の確認（1周目のレビューに推奨の指摘があるとき。選ばれたものは必須と一緒に 3 へ）
@@ -122,7 +125,11 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
 
 ## 0. 準備
 
-1. プロファイルを読む（ない場合は、上の案内とテンプレート `${CLAUDE_SKILL_DIR}/profile-template.md` の場所を伝えて止まる）
+1. プロファイルを読む。ない場合は、AskUserQuestion で作るかを確認する
+   - 作る → `seabat-skills:sync-project-profile` を実行する（調べた値の承認はそのスキルの中で行う）。
+     書かれたプロファイルを読み、**同じ要件のまま**この工程の続きに進む。書かれたファイル（プロファイル・操作レシピ）は
+     commit せず、工程 2 でブランチを作った直後に commit する（「プロファイルを作った」ことと、ファイルの一覧を覚えておく）
+   - 作らない、またはスキルが書かずに終わった → 上の案内を伝えて止まる
    - **リグレッションテストの設定を確かめる**: プロファイルの「リグレッション」節の「リグレッションテスト」の値（`する` / `しない`）で決める。
      節・項目がない、または値が空なら `しない`（リグレッションテストは端末とテストケース集の準備が要るため、用意したプロジェクトだけが有効にする）。
      `しない` なら、「役割とスキル」節に「リグレッション」行があっても使わない
@@ -163,19 +170,22 @@ AskUserQuestion で確認する。
 ## 2. ブランチ作成・設計時のルール更新
 
 1. ブランチ作成スキルを `create <feature ブランチ名>` で実行する（現在のブランチを使う判断なら不要）
-   - **結果が「中断」なら 2・3 に進まない。** マージ済みのブランチと同名のための中断なら、
+   - **結果が「中断」なら 2〜4 に進まない。** マージ済みのブランチと同名のための中断なら、
      ブランチ作成スキルの `estimate` からやり直して新しい名前を設計の承認と同じ形で確認する。
      通常モードでは、作成済み（untracked）の設計書のファイル名も新しい機能名に合わせて変える
      （設計の承認で機能名が変わった場合と同じ）
      それ以外（fast-forward できない・未 commit の変更との競合など）は、報告された状況と選択肢を
      AskUserQuestion で利用者に示し、どう進めるかを確認する
-   - 通常モードでは設計書が未 commit（untracked）のまま切り替わる。既存ブランチへの切り替えで、切り替え先に
+   - 通常モードでは設計書が未 commit（untracked）のまま切り替わる（工程 0 で作ったプロファイル・操作レシピも同じ。以下の扱いも同じ）。既存ブランチへの切り替えで、切り替え先に
      同じパスのファイルがあると `git switch` が untracked ファイルの上書きを拒んで中断する。その場合は
      設計書を一時的な場所（スクラッチ等）へ移してから `create` をやり直し、切り替え後に元のパスへ戻す。
      切り替え先の同名ファイルと内容が異なるときは、上書きする前に差分を示して AskUserQuestion で利用者に確認する
-2. 設計書を `seabat-skills:commit-changes` で commit する（通常モードのみ。目的: 設計書の追加）。
-   3 のルール更新の反映より前に行う（未 commit の設計書が反映の commit に巻き込まれないようにするため）
-3. 設計の承認で承認されたルール・スキル更新があれば、`seabat-skills:update-rules apply` で**実装の前に**反映する
+2. 工程 0 でプロファイルを作った場合は、そのファイルだけを `seabat-skills:commit-changes --only <ファイル>...` で
+   独立した commit にする（目的: プロファイルの追加。軽量モードでも行う）。設計書の commit より前に行う
+   （未 commit の設計書と混ざらないようにするため。`--only` で他のファイルを巻き込まない）
+3. 設計書を `seabat-skills:commit-changes` で commit する（通常モードのみ。目的: 設計書の追加）。
+   4 のルール更新の反映より前に行う（未 commit の設計書が反映の commit に巻き込まれないようにするため）
+4. 設計の承認で承認されたルール・スキル更新があれば、`seabat-skills:update-rules apply` で**実装の前に**反映する
    （実装担当・レビュー担当がその内容に従えるようにするため）。反映は `seabat-skills:doc-updater` を起動して任せる
    （渡すもの: 承認された提案の一覧、README 更新「しない」。README はブランチの最終状態に対して工程 9 で1回だけ更新する）
 
