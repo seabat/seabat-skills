@@ -28,7 +28,7 @@ cd "$root" || fail "リポジトリのルートに移動できない"
 
 profile=.claude/seabat-skills/profile.md
 # 新しい場所になければ止まる。旧パス（.claude/seabat-skills-profile.md など）のファイルは読まない
-[ -f "$profile" ] || fail "プロファイルを .claude/seabat-skills/profile.md に置く（旧パス .claude/seabat-skills-profile.md などにある場合は移す）"
+[ -f "$profile" ] || fail "プロファイルを .claude/seabat-skills/profile.md に置く（/seabat-skills:sync-project-profile で作れる。旧パス .claude/seabat-skills-profile.md などにある場合は移す）"
 
 # 「## アプリのコード」節の「| パス |」行から、バッククォートで囲んだパスを取り出す。
 # 値が `<` で始まる（テンプレートのまま）なら一覧なしとみなす

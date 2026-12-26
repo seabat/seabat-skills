@@ -35,7 +35,7 @@ profile() {  # <パス行の値>
   printf '# p\n\n## アプリのコード\n\n| 項目 | 値 |\n|---|---|\n| パス | `app/src/` |\n\n## README 更新のきっかけ\n\n| 項目 | 値 |\n|---|---|\n| パス | %s |\n\n## 役割とスキル\n\n| パス | `docs/` |\n' "$1" > .claude/seabat-skills/profile.md
 }
 # プロファイルがない（新しいパスにない）ときの1行目。旧パスのファイルは読まずに止まる
-MISSING="ERROR: プロファイルを .claude/seabat-skills/profile.md に置く（旧パス .claude/seabat-skills-profile.md などにある場合は移す）"
+MISSING="ERROR: プロファイルを .claude/seabat-skills/profile.md に置く（/seabat-skills:sync-project-profile で作れる。旧パス .claude/seabat-skills-profile.md などにある場合は移す）"
 expect_missing() {  # <名前>
   local name=$1 out rc
   out=$(bash "$SCRIPT" develop 2>&1); rc=$?; total=$((total + 1))

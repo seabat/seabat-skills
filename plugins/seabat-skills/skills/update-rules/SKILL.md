@@ -10,7 +10,7 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 判定基準にもなるため、**承認なしに書き換えない**。
 
 更新対象の区分（直接更新してよいもの / 承認が必要なもの）は、プロジェクトの `.claude/seabat-skills/profile.md`
-（プロファイル。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない）の「更新運用」節から読む。
+（プロファイル。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください。`/seabat-skills:sync-project-profile` で作れます（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない）の「更新運用」節から読む。
 
 ## 引数
 

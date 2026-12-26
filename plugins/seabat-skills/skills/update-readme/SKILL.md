@@ -8,7 +8,7 @@ allowed-tools: Read, Glob, Grep, Edit
 
 README の記述がプロジェクトの実態（情報源）と一致するよう、ずれている箇所だけを直す。
 どの README のどのセクションを管轄し、何を情報源にするかはプロジェクトごとに違うため、本文には書かず、
-プロジェクトのプロファイル `.claude/seabat-skills/profile.md`（プロジェクトルートからの相対パス。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない）の「README」節から読む。
+プロジェクトのプロファイル `.claude/seabat-skills/profile.md`（プロジェクトルートからの相対パス。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください。`/seabat-skills:sync-project-profile` で作れます（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない）の「README」節から読む。
 
 出力はプロファイルの「基本」節の言語で書く（なければ依頼文の言語）。
 
