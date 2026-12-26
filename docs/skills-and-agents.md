@@ -22,6 +22,7 @@ seabat-skills プラグインに収録しているスキル・エージェント
 /increment-app-version 1.5.0    # Android と iOS のアプリバージョンを 1.5.0 に更新して commit する
 /verify-regression --affected   # 差分の影響を受けるリグレッションケースを選ぶ
 /operate-android-app        # Android アプリの画面を操作して動作を確かめる
+/sync-project-profile       # プロジェクトを調べてプロファイルを作る（あれば最新のテンプレートに合わせる）
 ```
 
 「変更をコミットして」「この要件で feature ブランチを作って」「ディスク容量を空けて」「この画面収録を gif にして」「PR を作成して」のような依頼でも起動します。
@@ -33,7 +34,7 @@ feature-workflow を使わず、verify-regression・operate-android-app など�
 seabat-skills の設定は `.claude/seabat-skills/` にまとめます。1つのスキルだけが使う設定（操作レシピ・テストケース集など）はスキル名のフォルダ（例: `.claude/seabat-skills/verify-regression/test-cases.md`）に、複数のスキルが使う設定（プロファイル・失敗時スクリーンショット）は直下に置きます。プロファイル以外の場所はプロファイルに書いたパスで決まるため、この配置は推奨です。
 
 3.0.0 でプロファイルを `.claude/seabat-skills/profile.md` に移しました（2.6.1〜2.6.x は `.claude/seabat-skills-profile.md`、2.6.0 までは `.claude/feature-workflow.md`、それより前は `.claude/dev-flow.md`）。
-旧パスのファイルは読まれません。`.claude/seabat-skills/profile.md` がないと、プロファイルを読むスキル・エージェントは作業を始めずに止まり、移すよう案内します（差分判定スクリプトは `ERROR` で止まります）。プラグインを更新したら、使う前に移してください。
+旧パスのファイルは読まれません。`.claude/seabat-skills/profile.md` がないと、プロファイルを読むスキル・エージェントは作業を始めずに止まり、移すか `/seabat-skills:sync-project-profile` で作るよう案内します（差分判定スクリプトは `ERROR` で止まります）。プラグインを更新したら、使う前に移してください。
 移すには、プロジェクトで次を実行して commit します。
 
 ```bash
@@ -46,6 +47,7 @@ git mv .claude/seabat-skills-profile.md .claude/seabat-skills/profile.md   # 旧
 | スキル | 説明 | 前提 |
 |---|---|---|
 | `/seabat-skills:feature-workflow` | 要件を受け取り、設計・実装・レビュー・テストの各工程を開発エージェントに任せて進める進行役（承認は設計後と結果確認の2回。commit は各工程で変更のまとまりごとに作られる）。使い方: `/seabat-skills:feature-workflow [--quick] [--device <platform>] <要件>`。リグレッションテストは、プロファイルの「リグレッション」節で「する」にしたプロジェクトだけで行う（既定: しない）。`--quick` は設計書を作らず作業メモで進め、リグレッションテストも省略する軽量モード。差戻しは必須指摘・テスト失敗のみ最大3周。ブランチ作成は既定で `seabat-skills:create-feature-branch`（Git Flow 向け）を使い、Git Flow 以外のプロジェクトはプロファイルの「役割とスキル」節の「ブランチ作成」行で自前のスキルに替える。モデルからは自動起動しない | プロファイル、Git Flow の開発ブランチ（「ブランチ作成」行で別のスキルを指定した場合は不要） |
+| `/seabat-skills:sync-project-profile` | プロファイルと操作レシピを、プロジェクトを調べて作る。KMP / CMP・Android・iOS はコマンド・ブランチ・アプリのコードのパス・起動手順（ビルド・インストール・起動）などを同梱スクリプトで調べ、人が決める値は既定値で埋めて「要確認」と示す。それ以外の種類は全項目を質問で埋める。プロファイルがあれば、テンプレートで増えた節・項目と、空欄・未記入の項目だけを埋める（値が入った項目は、調べた値と違っても変えない）。承認を得てから書き、commit はしない。`/seabat-skills:feature-workflow` はプロファイルがないとき、確認してからこのスキルで作り、同じ要件で続ける（作ったファイルは feature ブランチを作った直後に独立した commit にする）。操作レシピの画面遷移などと、リグレッションのテストケース集は作らない | `git`、`python3` |
 | `seabat-skills:write-design-doc` | 設計書（置き場所・ファイル名はプロファイルの「設計書」節）または小さな修正向けの作業メモを、受け入れ条件（`AC-n`・検証タグ `[単体]`/`[端末]`）中心の決まった形式で作成する | プロファイル |
 | `seabat-skills:gather-project-context` | 作業内容に関係するルール・スキル・プロファイル設定を、CLAUDE.md の索引とルールの判定基準から動的に選び、要点を返す。開発エージェントが作業開始時に呼ぶ | プロファイル（なくても CLAUDE.md とルールで動く） |
 | `seabat-skills:verify-build` | プロファイルに定義された整形・lint・単体テスト・ビルドのコマンドを実行し、ログを要約して失敗原因を分類する（`quick`: 実装者の引き渡し前 / `full`: テスト工程） | プロファイル |
@@ -109,9 +111,12 @@ feature-workflow の各工程を担うサブエージェントです。`seabat-s
 使うプロジェクトごとに、次の順で準備します。1〜2 は必須、3〜5 は使う機能に応じて行います。
 
 1. **プラグインを導入する** — [README](../README.md) の手順で `seabat-skills@seabat` をインストールします
-2. **プロファイルを置く** — テンプレート `plugins/seabat-skills/skills/feature-workflow/profile-template.md` を
-   プロジェクトルートの `.claude/seabat-skills/profile.md` にコピーし、コマンド・端末・ブランチ規則・役割ごとのスキルなど、
-   プロジェクト固有の値を埋めます。各工程はこのファイルから値を読みます（プロファイルがないと、スキル・エージェントは止まります）
+2. **プロファイルを置く** — `/seabat-skills:sync-project-profile` で、プロジェクトを調べてプロジェクトルートの
+   `.claude/seabat-skills/profile.md` と操作レシピを作ります（`/seabat-skills:feature-workflow` を初めて実行したときも、確認のうえ作ります）。
+   「要確認」と示された項目（単体テストを書く層・標準端末など）は、承認のときに直します。
+   手で作る場合は、テンプレート `plugins/seabat-skills/skills/feature-workflow/profile-template.md` をコピーして `<…>` を埋めます。
+   各工程はこのファイルから値を読みます（プロファイルがないと、feature-workflow 以外のスキル・エージェントは止まります）。
+   プラグインを更新したら、もう一度 `/seabat-skills:sync-project-profile` を実行すると、テンプレートで増えた節を追加できます
    Git Flow（`develop`）を使わないプロジェクトは、「役割とスキル」節の「ブランチ作成」行に、feature-workflow の
    「ブランチ作成スキルとの約束事」を満たす自前のスキルを指定します（既定の `seabat-skills:create-feature-branch` は `develop` がないと止まります）
 3. **README の更新を設定する**（README を自動で更新する場合）— プロファイルの「README」「README 更新のきっかけ」節を埋め、
