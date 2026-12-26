@@ -12,6 +12,7 @@ Git Flow の feature ブランチ作成・commit・PR 作成、アプリバー�
 Kotlin コード改善・KMP / CMP アプリアイコン差し替えのスキルと、設計・実装・レビュー・テストをエージェントに任せて進める
 機能開発フロー（`feature-workflow`）とその開発エージェントを収録しています。
 
+何から使い始めればよいかは [おすすめの使い方](docs/skills-and-agents.md#おすすめの使い方) を、
 各スキル・エージェントの説明・前提・使い方は [docs/skills-and-agents.md](docs/skills-and-agents.md) を参照してください。
 
 ## インストール

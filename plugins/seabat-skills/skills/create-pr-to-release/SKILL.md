@@ -40,7 +40,8 @@ GitHub（認証済みの `gh` CLI）と `origin` リモートを前提とする�
 | 本番ブランチ | `git config gitflow.branch.master`。なければ `origin` にある `main` / `master` |
 | マージ先（release ブランチ） | 候補を示して**選んでもらう**。候補は `git config gitflow.prefix.release`（なければ `release/`）で始まるもの・名前が `release` のもの・名前がバージョン番号（`X.Y.Z`）のものを、`git branch -r` から挙げる。候補がなければ名前を入力してもらう |
 
-- マージ先が `origin` に存在しなければ、その旨を伝えて止まる（このスキルは release ブランチを作らない）
+- マージ先が `origin` に存在しなければ、その旨を伝えて止まる（このスキルは release ブランチを作らない。
+  Git Flow の `release/X.Y.Z` なら `/seabat-skills:start-release-branch` で作れることを添える）
 - PR の元がマージ先・本番ブランチと同じなら止まる
 
 ### ステップ2: バージョンの確認と更新
