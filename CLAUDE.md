@@ -22,7 +22,8 @@ Claude Code には**プラグイン**としてインストールする（marketp
    feature-workflow の `detect-app-change.sh` を変えたら `bash tests/check-detect-app-change.sh`、
    `detect-readme-change.sh` を変えたら `bash tests/check-detect-readme-change.sh`、
    sync-project-profile のスクリプトかプロファイルのテンプレートを変えたら `bash tests/check-sync-project-profile.sh`、
-   feature-workflow の `check-environment.sh` を変えたら `bash tests/check-workflow-environment.sh` も実行する）
+   feature-workflow の `check-environment.sh` を変えたら `bash tests/check-workflow-environment.sh`、
+   start-release-branch・finish-release-branch のスクリプトを変えたら `bash tests/check-release-branch.sh` も実行する）
 4. `claude plugin details seabat-skills@seabat` でスキル・エージェントが列挙されるか確認する
 5. 実際に `/<skill-name>` で呼び出して動作確認する
 6. `plugin.json` の `version` を上げる（main 追従運用なのでタグは打たない）
@@ -143,6 +144,9 @@ bash tests/check-sync-project-profile.sh
 
 # feature-workflow の環境の確認スクリプトの回帰検査（PATH を偽のコマンドにして確かめる）
 bash tests/check-workflow-environment.sh
+
+# start-release-branch・finish-release-branch の判定スクリプトの回帰検査（一時リポジトリと偽の gh で確かめる）
+bash tests/check-release-branch.sh
 
 # 手元での動作確認（ローカル clone をマーケットプレースとして登録済みの場合）
 claude plugin details seabat-skills@seabat
