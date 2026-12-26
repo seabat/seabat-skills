@@ -4,6 +4,19 @@ seabat-skills プラグインに収録しているスキル・エージェント
 
 名前はプラグインの名前空間付きで `seabat-skills:<name>` になります。他に同名のスキルがなければ、名前空間なしの `/<name>` でも起動します。
 
+## おすすめの使い方
+
+まずは、したいことに合わせて次のコマンドから使い始めてください。ここにないスキル・エージェントの多くは、
+これらのコマンドの中から自動で呼ばれます（詳細は下の「[スキル](#スキル)」「[エージェント](#エージェント)」）。
+
+| ユースケース | 何をするか | コマンドの例 |
+|---|---|---|
+| 準備（プロジェクトごとに最初に一度） | プロジェクトを調べて、各スキルが読むプロファイル `.claude/seabat-skills/profile.md` を作る。プラグインを更新したら、もう一度実行して増えた項目を埋める | `/seabat-skills:sync-project-profile` |
+| 機能の開発（新規・改善） | 要件を渡すと、設計・実装・レビュー・テストをエージェントが進める。人は設計と結果を承認する | `/seabat-skills:feature-workflow 一覧を名前順に並べ替える`（小さな修正は `--quick`） |
+| リリース（Git Flow） | ① `develop` の先頭から `release/x.y.z` を作る ② バージョンを上げ、ストア向けリリースノートを作り、`release/x.y.z` への PR を作る ③ リリース後、`main`・`develop` への PR を作り、マージ後にもう一度呼ぶとタグ（GitHub Release）を付けて `release/x.y.z` を消す（PR のマージは人が行う） | ① `/seabat-skills:start-release-branch 1.5.0` ② `/seabat-skills:create-pr-to-release` ③ `/seabat-skills:finish-release-branch` |
+| 日々の作業 | 変更をまとまりごとに commit する、feature ブランチを作る、PR を作る | `/seabat-skills:commit-changes`、`/seabat-skills:create-feature-branch`、`/seabat-skills:create-pr` |
+| 開発以外 | ディスク容量の整理、画面収録の GIF 変換 | `/seabat-skills:free-disk-space quick`、`/seabat-skills:generate-gif` |
+
 ## 使い方
 
 スキル名をスラッシュコマンドとして呼び出すか、依頼の内容から自動で起動します。
