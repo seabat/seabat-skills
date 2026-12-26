@@ -14,7 +14,7 @@ allowed-tools: Bash, Read, Grep
 | `full`（既定） | **lint**・**単体テスト**・**ビルド**の全行と、実行条件を満たす**追加検証** | テスト担当 |
 | `--base <branch>` | 実行条件（「差分に〜がある場合」等）を判定する比較基準 | 任意 |
 
-コマンドは必ずプロジェクトの `.claude/seabat-skills/profile.md`（プロファイル。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない）の「コマンド」節から読む。
+コマンドは必ずプロジェクトの `.claude/seabat-skills/profile.md`（プロファイル。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください。`/seabat-skills:sync-project-profile` で作れます（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない）の「コマンド」節から読む。
 本スキルにコマンドを直接書かない。プロファイルにコマンドがなければ「未実施（プロファイル未定義）」と報告する。
 
 ---

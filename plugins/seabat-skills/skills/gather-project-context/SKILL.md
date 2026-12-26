@@ -19,7 +19,7 @@ allowed-tools: Read, Glob, Grep, Bash
 ## ステップ1: プロファイルを読む
 
 プロジェクトの `.claude/seabat-skills/profile.md`（プロファイル）を読む。
-なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない（ステップ2以降に進まない）。
+なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください。`/seabat-skills:sync-project-profile` で作れます（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない（ステップ2以降に進まない）。
 
 ## ステップ2: ルールの候補を集める
 

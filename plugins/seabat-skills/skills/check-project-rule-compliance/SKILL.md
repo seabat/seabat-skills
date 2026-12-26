@@ -9,7 +9,7 @@ allowed-tools: Read, Glob, Bash
 プロジェクトのルールディレクトリに定義されたルールに、現在の差分が準拠しているかを静的にレビューする。
 **このスキルは修正を行わない**（指摘と修正案の提示のみ）。
 
-プロジェクト固有の値は、プロジェクトの `.claude/seabat-skills/profile.md`（プロファイル。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない）から読む。
+プロジェクト固有の値は、プロジェクトの `.claude/seabat-skills/profile.md`（プロファイル。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください。`/seabat-skills:sync-project-profile` で作れます（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない）から読む。
 
 | 値 | 読む場所 | 項目がない場合 |
 |---|---|---|
