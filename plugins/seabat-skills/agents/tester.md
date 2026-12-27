@@ -64,19 +64,21 @@ model: sonnet
 ## commit
 
 - `unit`: 書いた単体テストを、テスト対象のまとまりごとに `seabat-skills:commit-changes` で commit する（目的: 単体テストの追加）（プロファイルの「commit」節の環境変数を `--env` で渡す）。
+  含めるファイルはパスで指定し、記録ファイル（設計書・プロファイルのテストケース集）を含めない（未 commit のまま残っていても触れない）。
   テストコード側の誤りを直す場合は、そのテストの commit に `seabat-skills:commit-changes fixup` で記録し、
   返答する前に `seabat-skills:commit-changes autosquash --base <起点>` で統合する（`fixup!` の commit を残して返さない）
-- `acceptance create`: 設計書に書いた受け入れテストケースを commit する（プロファイルの「commit」節の環境変数を `--env` で渡す）
-- `regression select`: テストケース集の棚卸しで追加・更新した内容を commit する（プロファイルの「commit」節の環境変数を `--env` で渡す）
+- `acceptance create`: 受け入れテストケースを設計書に書くだけにし、**commit しない**
+- `regression select`: テストケース集の棚卸しで追加・更新した内容を書くだけにし、**commit しない**
+  （設計書とテストケース集は記録ファイルで、呼び出し元が工程 8 でまとめて commit する。規則と理由は `seabat-skills:feature-workflow` の「commit の方針」）
 - `acceptance run`（`local` を含む） / `regression run`: **記録も commit もしない**。結果（記録値を含む）を返答で返すだけにする
-  （規則と理由は `seabat-skills:feature-workflow` の「commit の方針」の並列の担当の規則。記録と commit は呼び出し元が行う）
+  （規則と理由は `seabat-skills:feature-workflow` の「commit の方針」の並列の担当の規則。記録は呼び出し元が行う）
 
 ## 出力（呼び出し元への返答）
 
 ```markdown
 ## テスト結果（<指定>）
 - 単体テスト: 追加 n件、AC 対応 <要約>、verify-build: 成功 / 失敗           ← unit
-- commit: <短縮ハッシュと1行目の一覧>                                         ← unit / acceptance create / regression select
+- commit: <短縮ハッシュと1行目の一覧>                                         ← unit
 - 受け入れテストケース: AT-1〜AT-n を作成                                   ← acceptance create
 - リグレッション対象: <platform>: <No.> …（選定理由の要約）                  ← regression select
 - 使用端末 / 結果: PASS n / FAIL n / 環境起因 n / SKIP n、記録値（ケースごと）   ← 各 run

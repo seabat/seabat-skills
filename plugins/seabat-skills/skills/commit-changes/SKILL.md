@@ -137,9 +137,8 @@ git branch -r --contains <原因の commit>    # 出力があれば push 済み
 ### 4. 統合する（`autosquash --base <起点>`）
 
 ```bash
-git status --porcelain                                  # 未 commit の変更が残っていないこと
 base=$(git merge-base "<起点>" HEAD)                    # 起点ブランチとの分岐点
-git rebase --autosquash "$base"                         # Git 2.44 以降は -i なしで動く
+git rebase --autosquash --autostash "$base"             # Git 2.44 以降は -i なしで動く
 git log --oneline "$base"..HEAD                         # fixup! の commit が残っていないこと
 ```
 
@@ -147,7 +146,9 @@ git log --oneline "$base"..HEAD                         # fixup! の commit が�
   （起点ブランチ（develop 等）が分岐後に進んでいると、ブランチ名を基準にした場合はブランチ全体がその先端に載り直るため）。
   呼び出し側はブランチ名を渡すだけでよい
 - ローカルに `<起点>` のブランチがなければ `origin/<起点>` で分岐点を求める
-- Git 2.44 より古い場合は `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash "$base"` を使う（エディタを開かずに進める）
+- 未 commit の変更（呼び出し元が後でまとめて commit する記録など）は `--autostash` で退避し、統合の後に戻す。
+  戻すときに衝突した場合、退避した変更は stash に残るので、`git stash list` の結果を添えて状況を返す（自分で解消しない）
+- Git 2.44 より古い場合は `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash --autostash "$base"` を使う（エディタを開かずに進める）
 - 衝突した場合は `git rebase --abort` で元に戻し、状況を返す（自分で衝突を解消して進めない）
 - 統合した結果（書き換わった commit の一覧）を報告する
 
