@@ -95,7 +95,8 @@ run_all() {
     "VALUE: ios.bundle_id${T}com.example.app.ios${T}project.pbxproj の PRODUCT_BUNDLE_IDENTIFIER" \
     "VALUE: command.quick_check${T}./gradlew :androidApp:assembleDebug${T}ビルドコマンドのうち1つ" \
     "VALUE: unit_test.dirs${T}\`shared/src/commonTest/\`、\`iosApp/iosAppTests/\`${T}テストのソースセット・テストのディレクトリ" \
-    "ASK: branch.prefix${T}gitflow の設定も feature/ のブランチもない" \
+    "VALUE: branch.prefix${T}feature/${T}gitflow.prefix.feature がなく、seabat-skills:create-feature-branch の既定" \
+    "!VALUE: branch.default${T}main${T}既定ブランチらしい名前" \
     "!ASK: android.module${T}Android アプリのモジュールが複数ある" \
     "RESULT: OK"
 
@@ -132,7 +133,9 @@ run_all() {
   check "iOS だけ（共有スキームなし）" 0 bash "$DETECT" . -- \
     "KIND: ios" \
     "VALUE: ios.scheme${T}App${T}共有スキームがなく、アプリのターゲット名（Xcode が自動で作るスキーム）" \
-    "VALUE: branch.develop${T}main${T}develop がなく、既定ブランチらしい名前" \
+    "ASK: branch.develop${T}develop がない（既定のブランチ作成スキルは develop を起点にするため、作るか、自前のスキルにするかを決める）" \
+    "VALUE: branch.default${T}main${T}既定ブランチらしい名前" \
+    "!VALUE: branch.develop${T}main${T}develop がなく、既定ブランチらしい名前" \
     "!VALUE: command.unit_test${T}./gradlew allTests${T}Kotlin Multiplatform のモジュールがある"
 
   mkdir -p .claude && touch .claude/CLAUDE.md
