@@ -163,6 +163,13 @@ run_all() {
   # プレースホルダーを埋めた（`<…>` を空欄にした）プロファイルは差がない。インラインコードの中の `<起点>` は数えない
   sed -E '/^\|/ s/<[^|]*>//g' "$TEMPLATE" | sed -E 's/^(\| リグレッション \|[^|]*\|).*$/\1 `--base <起点>` |/' > filled.md
   check "埋めたプロファイルは SAME（インラインコードの <…> は数えない）" 0 bash "$DIFF" filled.md "$TEMPLATE" -- "RESULT: SAME"
+  # `<未決定>` は UNDECIDED として出し、RESULT には数えない。ほかの `<…>` と並ぶ行は PLACEHOLDER にする
+  sed -E 's/^(\| 整形 \|)[^|]*\|/\1 <未決定> |/; s/^(\| lint \|)[^|]*\|/\1 <未決定> <例> |/' filled.md > undecided.md
+  check "<未決定> は UNDECIDED で、SAME のまま" 0 bash "$DIFF" undecided.md "$TEMPLATE" -- \
+    "UNDECIDED: コマンド${T}整形" "PLACEHOLDER: コマンド${T}lint" "!UNDECIDED: コマンド${T}lint" "RESULT: DIFF"
+  sed -E 's/^(\| 整形 \|)[^|]*\|/\1 <未決定> |/' filled.md > undecided2.md
+  check "<未決定> だけなら SAME" 0 bash "$DIFF" undecided2.md "$TEMPLATE" -- \
+    "UNDECIDED: コマンド${T}整形" "RESULT: SAME"
   check "引数が足りない" 1 bash "$DIFF" filled.md --
 }
 

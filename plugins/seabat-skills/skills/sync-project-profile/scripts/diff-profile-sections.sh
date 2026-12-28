@@ -2,7 +2,7 @@
 # =============================================================================
 # diff-profile-sections.sh
 # プロファイルとテンプレートを比べ、テンプレートにあってプロファイルにない節・表の項目と、
-# プロファイルの表に残ったプレースホルダー（`<…>`）を出力する。読み取り専用（何も書き換えない）。
+# プロファイルの表に残ったプレースホルダー（`<…>`）と、まだ決めていない項目（`<未決定>`）を出力する。読み取り専用（何も書き換えない）。
 #
 # 使い方: diff-profile-sections.sh <プロファイル> <テンプレート>
 #
@@ -14,8 +14,10 @@
 # 出力（1行1件）:
 #   MISSING_SECTION: <節>                テンプレートにあってプロファイルにない節
 #   MISSING_ITEM: <節>\t<項目>          テンプレートにあってプロファイルにない表の項目（節はある）
-#   PLACEHOLDER: <節>\t<項目>           プロファイルの表のセルに `<…>` が残っている行
-#   RESULT: SAME | DIFF
+#   PLACEHOLDER: <節>\t<項目>           プロファイルの表のセルに `<…>`（`<未決定>` 以外）が残っている行
+#   UNDECIDED: <節>\t<項目>             プロファイルの表のセルが `<未決定>`（まだ決めていない項目）の行。
+#                                       人が決めて残した状態なので、RESULT には数えない
+#   RESULT: SAME | DIFF                 MISSING_* か PLACEHOLDER があれば DIFF
 #
 # 終了コード: 0 = SAME / DIFF、1 = 引数・環境エラー
 # =============================================================================
@@ -90,9 +92,10 @@ def parse(path):
     return sections, data
 
 
+UNDECIDED = "<未決定>"  # まだ決めていない項目の目印（空欄は、わざと空にした項目）
 prof_secs, prof = parse(sys.argv[1])
 tmpl_secs, tmpl = parse(sys.argv[2])
-lines = []
+lines, undecided = [], []
 for sec in tmpl_secs:
     if sec not in prof:
         lines.append(f"MISSING_SECTION: {sec}")
@@ -107,9 +110,12 @@ for sec in prof_secs:
     for item, cells in prof.get(sec, []):
         # インラインコード（`…`）の中の `<…>` は、呼び方の書式（例: `--base <起点>`）なので数えない
         plain = [re.sub(r"`[^`]*`", "", c) for c in cells]
-        if any(re.search(r"<(?!br\b)[^<>|]+>", c) for c in plain):
+        marks = [m for c in plain for m in re.findall(r"<(?!br\b)[^<>|]+>", c)]
+        if any(m != UNDECIDED for m in marks):
             lines.append(f"PLACEHOLDER: {sec}\t{item}")
-for line in dict.fromkeys(lines):
+        elif marks:
+            undecided.append(f"UNDECIDED: {sec}\t{item}")
+for line in dict.fromkeys(lines + undecided):
     print(line)
 print("RESULT: " + ("DIFF" if lines else "SAME"))
 PY
