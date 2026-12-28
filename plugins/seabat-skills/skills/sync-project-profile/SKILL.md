@@ -1,6 +1,6 @@
 ---
 name: sync-project-profile
-description: seabat-skills のプロファイル（.claude/seabat-skills/profile.md）と操作レシピを、プロジェクトを調べて作る。すでにあれば、テンプレートで増えた節・項目と空欄の項目だけを埋める（値が入った項目は変えない）。承認を得てから書き、commit はしない。KMP / CMP・Android・iOS は自動で調べ、それ以外は質問で埋める。「プロファイルを作って」「プロファイルを最新にして」のような依頼や、/feature-workflow がプロファイルのないときに呼ぶ。
+description: seabat-skills のプロファイル（.claude/seabat-skills/profile.md）と操作レシピを、プロジェクトを調べて作る。すでにあれば、テンプレートで増えた節・項目と空欄・<未決定> の項目だけを埋める（値が入った項目は変えない）。承認を得てから書き、commit はしない。KMP / CMP・Android・iOS は自動で調べ、それ以外は質問で埋める。「プロファイルを作って」「プロファイルを最新にして」のような依頼や、/feature-workflow がプロファイルのないときに呼ぶ。
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion
 ---
 
@@ -12,7 +12,7 @@ seabat-skills のスキル・エージェントが読むプロファイル `.cla
 | 状態 | モード | すること |
 |---|---|---|
 | プロファイルがない | 作成 | プロファイルと操作レシピを、調べた値と既定値で作る |
-| プロファイルがある | 同期 | テンプレートで増えた節・項目と、空欄・未記入の項目だけを埋める。値が入った項目は、調べた値と違っても変えない（手で調整した値を守るため。古くなった値は verify-build などの失敗で分かる） |
+| プロファイルがある | 同期 | テンプレートで増えた節・項目と、空欄・`<未決定>` の項目だけを埋める。値が入った項目は、調べた値と違っても変えない（手で調整した値を守るため。古くなった値は verify-build などの失敗で分かる） |
 
 - 書き換えは**承認の後**に行う。commit はしない（書き換えたファイルの一覧を報告する）
 - 呼び出し元（`seabat-skills:feature-workflow` 等）があれば、報告を返して呼び出し元の工程に戻る
@@ -22,7 +22,7 @@ seabat-skills のスキル・エージェントが読むプロファイル `.cla
 | ファイル | 用途 |
 |---|---|
 | `${CLAUDE_SKILL_DIR}/scripts/detect-project-profile.sh` | プロジェクトから値を調べる（読み取り専用） |
-| `${CLAUDE_SKILL_DIR}/scripts/diff-profile-sections.sh` | プロファイルとテンプレートの節・項目の差と、残ったプレースホルダーを出す（読み取り専用） |
+| `${CLAUDE_SKILL_DIR}/scripts/diff-profile-sections.sh` | プロファイルとテンプレートの節・項目の差と、残ったプレースホルダー・`<未決定>` の項目を出す（読み取り専用） |
 | `${CLAUDE_SKILL_DIR}/../feature-workflow/profile-template.md` | プロファイルのテンプレート |
 | `${CLAUDE_SKILL_DIR}/../operate-android-app/recipe-template.md`・`${CLAUDE_SKILL_DIR}/../operate-ios-app/recipe-template.md` | 操作レシピのひな形 |
 
@@ -81,7 +81,10 @@ bash "${CLAUDE_SKILL_DIR}/scripts/detect-project-profile.sh" "$(git rev-parse --
 |---|---|
 | 検出 | ステップ1 の `VALUE` |
 | 回答 | ステップ1 の `ASK` に対する利用者の答え |
-| **既定値・要確認** | 人が決める値。下の表の既定値で埋める |
+| **既定値・要確認** | 人が決める値。下の表の既定値で埋める（値は入れ、合っているかの確認を承認の画面で求める） |
+| **未決定** | 調べても既定値でも決まらない値、または利用者が「後で決める」と答えた値。`<未決定>` と書く |
+
+空欄と `<未決定>` は使い分ける。空欄は、わざと空にする項目（「空欄」と書いた既定値）だけに使う。
 
 | 節 › 項目 | 既定値 |
 |---|---|
@@ -89,7 +92,7 @@ bash "${CLAUDE_SKILL_DIR}/scripts/detect-project-profile.sh" "$(git rev-parse --
 | 設計書 › 置き場所 / ファイル名 | `docs/design/`（検出がなければ） / `<機能名>.md` |
 | コマンド › 追加検証 | 空欄（行は残す。消すと同期のたびに「増えた項目」として出るため） |
 | 単体テスト › 必ず書く層 / 書かない層 | UseCase、Repository、ViewModel / UI、プラットフォーム固有の実装（受け入れテストで確認する） |
-| プラットフォーム › 標準端末 | `CANDIDATE: device.*` のうち新しいもの。なければ空欄にして要確認 |
+| プラットフォーム › 標準端末 | `CANDIDATE: device.*` のうち新しいもの。なければ `<未決定>` |
 | プラットフォーム › 物理端末 | `--device <platform>` 指定時のみ使用可 |
 | プラットフォーム › 操作スキル / 操作レシピ | `seabat-skills:operate-<platform>-app` / `.claude/seabat-skills/operate-<platform>-app/recipe.md` |
 | テストデータの接頭辞 / 失敗時スクリーンショットの保存先 | `[test]` / `.claude/seabat-skills/screenshots/` |
@@ -97,11 +100,11 @@ bash "${CLAUDE_SKILL_DIR}/scripts/detect-project-profile.sh" "$(git rev-parse --
 | リグレッション › リグレッションテスト | `しない`（ほかの行は空欄） |
 | commit › 環境変数 | 空欄 |
 | レビュー › `/code-review` のレベル | `medium` |
-| README の表 / README 更新のきっかけ | `readme.files` の README を1行ずつ置き、管轄するセクション・情報源・パスは空欄にして要確認 |
+| README の表 / README 更新のきっかけ | `readme.files` の README を1行ずつ置き、管轄するセクション・情報源・パスは `<未決定>` |
 | 役割とスキル | ブランチ作成: `seabat-skills:create-feature-branch`（「develop がないとき」に自前のスキルを選んだらそのスキル）／ルール検査: `seabat-skills:check-project-rule-compliance`／リグレッション: 空欄／README 更新: README があれば `seabat-skills:update-readme`／PR 作成: `seabat-skills:create-pr` |
 | 更新運用 | 直接更新してよい: 操作レシピ／提案 → 承認が必要: ルールディレクトリの `*.md`、プロジェクトのスキルの `SKILL.md`、本ファイル |
 
-テンプレートの HTML コメントは消す。表のセルに `<…>` を残さない（決まらない値は空欄にして要確認とする）。
+テンプレートの HTML コメントは消す。テンプレートの `<…>`（例・説明）は残さない（決まらない値は `<未決定>` と書く）。
 
 **操作レシピ**は、`android.*` / `ios.*` の値があるプラットフォームごとに、ひな形をもとに作る。
 
@@ -123,13 +126,14 @@ bash "${CLAUDE_SKILL_DIR}/scripts/detect-project-profile.sh" "$(git rev-parse --
 
    - `MISSING_SECTION` / `MISSING_ITEM`: 追加の候補にする。値は作成モードと同じ決め方で埋める。
      同じ節に名前の似た節・項目（テンプレートの改名前の名前など）があれば、追加ではなく名前の修正を候補にする（値はそのまま。同じ意味の行が2つにならないようにするため）
-   - `PLACEHOLDER`: 未記入の項目。2 と同じく扱う
-2. 空欄・未記入（`PLACEHOLDER`）の項目のうち、上のキーの対応表で `VALUE` があるものを、その値で埋める候補にする。
-   値が入っている項目は、`VALUE` と違っても候補にしない。`VALUE` のない空欄・未記入の項目は、承認の画面で「未記入」として示すだけにする
+   - `PLACEHOLDER`: テンプレートの `<…>` が残った項目。`VALUE` があればその値、なければ `<未決定>` に直す候補にする
+   - `UNDECIDED`: `<未決定>` の項目。2 と同じく扱う
+2. 空欄・`<未決定>`（`UNDECIDED`）の項目のうち、上のキーの対応表で `VALUE` があるものを、その値で埋める候補にする。
+   値が入っている項目は、`VALUE` と違っても候補にしない。`VALUE` のない `<未決定>` の項目は、承認の画面で「未決定」として示すだけにする
 3. 操作レシピがあれば、「起動手順」節の 2・3 のうち、ひな形のプレースホルダー（`<…>`）のまま・空のものだけを同じく埋める。
    ほかの節と、書かれている手順は変えない。操作レシピがなく `android.*` / `ios.*` の値があれば、作成を候補にする
 4. プロファイルの失敗時スクリーンショットの保存先が `.gitignore` に入っていなければ、足すことを候補にする
-5. 「ブランチ作成」が空欄か `seabat-skills:create-feature-branch` なら、ブランチの値が create-feature-branch と揃っているかを確かめる。
+5. 「ブランチ作成」が空か `seabat-skills:create-feature-branch` なら、ブランチの値が create-feature-branch と揃っているかを確かめる。
    create-feature-branch はプロファイルを読まないため、揃っていないと feature-workflow が止まるか、起点がずれる。
    このときは値が入っていても直す候補にする（値を守る原則の例外。動かない組み合わせを残さないため）
    - `ASK: branch.develop` が出た → 「develop がないとき」と同じく尋ね、その答えで開発ブランチ・ブランチ作成を直す候補にする
@@ -146,7 +150,7 @@ git check-ignore -q "<保存先>/x.png" && echo IGNORED || echo NOT_IGNORED
 ```
 
 `NOT_IGNORED` なら、リポジトリのルートの `.gitignore` の末尾に保存先（例: `.claude/seabat-skills/screenshots/`）を1行足す。
-`.gitignore` がなければ作る。保存先が空欄なら何もしない。
+`.gitignore` がなければ作る。保存先が空なら何もしない。
 
 ## ステップ3: 承認
 
@@ -164,7 +168,7 @@ git check-ignore -q "<保存先>/x.png" && echo IGNORED || echo NOT_IGNORED
 | 節 | 項目 | 今の値 | 新しい値 | 種類 |
 |---|---|---|---|---|
 | コマンド | lint | （空欄） | `./gradlew ktlintCheck` | 空欄に検出値 |
-| README 更新のきっかけ | （節） | なし | パス: 空欄 | **追加・既定値・要確認** |
+| README 更新のきっかけ | （節） | なし | パス: `<未決定>` | **追加・未決定** |
 
 `develop` を作る場合は、作るブランチと push するかを示し、push は別の問いで確かめる（push は外部に出る操作のため）。
 
@@ -197,7 +201,8 @@ git rev-parse --verify --quiet refs/heads/develop   # 作れたことを確か�
 書いたあと、ステップ2 の `diff-profile-sections.sh` をもう一度実行する。
 
 - `MISSING_SECTION` / `MISSING_ITEM` が出た → 書き漏れ。承認した案と照らして直す（同期モードで選ばれなかった候補は除く）
-- `PLACEHOLDER` が、作成モードで出た・同期モードで新しく増えた → 書き損じ。空欄に直す
+- `PLACEHOLDER` が出た → テンプレートの `<…>` の書き残し。承認した値か `<未決定>` に直す
+- `UNDECIDED` → 承認の画面で「未決定」とした項目と一致することを確かめる
 
 ## ステップ5: 報告
 
@@ -207,7 +212,8 @@ git rev-parse --verify --quiet refs/heads/develop   # 作れたことを確か�
 - モード: 作成 / 同期
 - 書き換えたファイル: <パスの一覧>（commit していない）
 - 作ったブランチ: なし / `develop`（起点 <ブランチ> @ <短縮ハッシュ>、push した / していない）
-- 要確認のまま残した項目: <節 › 項目の一覧>
+- 未決定のまま残した項目: <`UNDECIDED` の節 › 項目の一覧>（`<未決定>` と書いた）
+- 既定値で埋めた項目（合っているか確認してほしい）: <節 › 項目の一覧>
 - 作らなかったファイル: <ステップ3 の表>
 ```
 
