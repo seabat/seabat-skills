@@ -38,15 +38,28 @@ bash "${CLAUDE_SKILL_DIR}/scripts/detect-project-profile.sh" "$(git rev-parse --
 |---|---|
 | `VALUE: <キー>\t<値>\t<根拠>` | 調べた値。承認の画面で「検出（根拠）」として示す |
 | `ASK: <キー>\t<理由>` | 1つに決まらない値。同じキーの `CANDIDATE:` を選択肢にして、承認の前に AskUserQuestion で尋ねる |
+| `ASK: branch.develop` | 下の「develop がないとき」に従って尋ねる |
 | `CANDIDATE: device.android` / `device.ios` | その環境で見つかった端末名。標準端末の案に使い、「既定値・要確認」とする |
 | `RESULT: UNSUPPORTED <理由>` | 自動では調べない。理由を伝え、テンプレートの全項目を AskUserQuestion で尋ねて埋める（作成モード）。同期モードでは、ステップ2 の節・項目の差だけを扱う |
 | 終了コード 1 | 理由を伝えて止まる。何も書かない |
+
+### develop がないとき
+
+作るプロファイルは、`seabat-skills:feature-workflow` が最後まで動くものにする。feature-workflow は「ブランチ作成」行が空なら
+`seabat-skills:create-feature-branch` を使い、このスキルは開発ブランチ（既定 `develop`）がないと止まる。
+そのため `ASK: branch.develop` が出たら、AskUserQuestion で次のどちらかを選んでもらう（空欄のままにはしない）。
+
+| 選択肢 | プロファイル | ほかにすること |
+|---|---|---|
+| `develop` を作る（推奨） | 開発ブランチ: `develop` / ブランチ作成: `seabat-skills:create-feature-branch` | `VALUE: branch.default` のブランチ（なければ起点を尋ねる）から `develop` を作る。origin に push するかも尋ねる |
+| 自前のブランチ作成スキルを使う | 開発ブランチ・ブランチ作成: 利用者の答え | なし。スキルは feature-workflow の「ブランチ作成スキルとの約束事」を満たす必要があることを伝える |
 
 キーとテンプレートの対応:
 
 | キー | プロファイルの節 › 項目 | 操作レシピ |
 |---|---|---|
 | `branch.develop` / `branch.prefix` | ブランチ › 開発ブランチ / feature ブランチのプレフィックス | |
+| `branch.default` | （書かない。`develop` を作るときの起点） | |
 | `rules.index` / `rules.dir` | 基本 › ルール索引 / ルールディレクトリ | |
 | `design.dir` | 設計書 › 置き場所 | |
 | `command.format` / `command.lint` / `command.unit_test` / `command.quick_check` | コマンド › 整形 / lint / 単体テスト / 簡易検証 | |
@@ -85,7 +98,7 @@ bash "${CLAUDE_SKILL_DIR}/scripts/detect-project-profile.sh" "$(git rev-parse --
 | commit › 環境変数 | 空欄 |
 | レビュー › `/code-review` のレベル | `medium` |
 | README の表 / README 更新のきっかけ | `readme.files` の README を1行ずつ置き、管轄するセクション・情報源・パスは空欄にして要確認 |
-| 役割とスキル | ブランチ作成: `develop` があれば `seabat-skills:create-feature-branch`。なければ空欄にして要確認（既定のスキルは `develop` がないと止まるため）／ルール検査: `seabat-skills:check-project-rule-compliance`／リグレッション: 空欄／README 更新: README があれば `seabat-skills:update-readme`／PR 作成: `seabat-skills:create-pr` |
+| 役割とスキル | ブランチ作成: `seabat-skills:create-feature-branch`（「develop がないとき」に自前のスキルを選んだらそのスキル）／ルール検査: `seabat-skills:check-project-rule-compliance`／リグレッション: 空欄／README 更新: README があれば `seabat-skills:update-readme`／PR 作成: `seabat-skills:create-pr` |
 | 更新運用 | 直接更新してよい: 操作レシピ／提案 → 承認が必要: ルールディレクトリの `*.md`、プロジェクトのスキルの `SKILL.md`、本ファイル |
 
 テンプレートの HTML コメントは消す。表のセルに `<…>` を残さない（決まらない値は空欄にして要確認とする）。
@@ -116,6 +129,11 @@ bash "${CLAUDE_SKILL_DIR}/scripts/detect-project-profile.sh" "$(git rev-parse --
 3. 操作レシピがあれば、「起動手順」節の 2・3 のうち、ひな形のプレースホルダー（`<…>`）のまま・空のものだけを同じく埋める。
    ほかの節と、書かれている手順は変えない。操作レシピがなく `android.*` / `ios.*` の値があれば、作成を候補にする
 4. プロファイルの失敗時スクリーンショットの保存先が `.gitignore` に入っていなければ、足すことを候補にする
+5. 「ブランチ作成」が空欄か `seabat-skills:create-feature-branch` なら、ブランチの値が create-feature-branch と揃っているかを確かめる。
+   create-feature-branch はプロファイルを読まないため、揃っていないと feature-workflow が止まるか、起点がずれる。
+   このときは値が入っていても直す候補にする（値を守る原則の例外。動かない組み合わせを残さないため）
+   - `ASK: branch.develop` が出た → 「develop がないとき」と同じく尋ね、その答えで開発ブランチ・ブランチ作成を直す候補にする
+   - 開発ブランチ・プレフィックスが `VALUE: branch.develop` / `VALUE: branch.prefix` と違う → その値に直す候補にする
 
 候補がなければ「差はない」と報告して終わる。何も書かない。
 
@@ -148,6 +166,12 @@ git check-ignore -q "<保存先>/x.png" && echo IGNORED || echo NOT_IGNORED
 | コマンド | lint | （空欄） | `./gradlew ktlintCheck` | 空欄に検出値 |
 | README 更新のきっかけ | （節） | なし | パス: 空欄 | **追加・既定値・要確認** |
 
+`develop` を作る場合は、作るブランチと push するかを示し、push は別の問いで確かめる（push は外部に出る操作のため）。
+
+| ブランチ | 起点 | push |
+|---|---|---|
+| `develop` | `main`（`<短縮ハッシュ>`） | 確認する |
+
 あわせて、作らないファイルを示す。
 
 | ファイル | いつ・どう作るか |
@@ -162,6 +186,14 @@ git check-ignore -q "<保存先>/x.png" && echo IGNORED || echo NOT_IGNORED
 承認された内容だけを書く。プロファイルは `.claude/seabat-skills/profile.md`、操作レシピはプロファイルの「操作レシピ」列のパスに書く。
 `.gitignore` に足したら、もう一度「スクリーンショットの保存先の確かめ方」を実行し、`IGNORED` になることを確かめる。
 
+`develop` を作ることが承認されたら、今のブランチは変えずに作る。push が承認されたときだけ push する。
+
+```bash
+git branch develop <起点>
+git push -u origin develop               # push が承認されたときだけ
+git rev-parse --verify --quiet refs/heads/develop   # 作れたことを確かめる
+```
+
 書いたあと、ステップ2 の `diff-profile-sections.sh` をもう一度実行する。
 
 - `MISSING_SECTION` / `MISSING_ITEM` が出た → 書き漏れ。承認した案と照らして直す（同期モードで選ばれなかった候補は除く）
@@ -174,6 +206,7 @@ git check-ignore -q "<保存先>/x.png" && echo IGNORED || echo NOT_IGNORED
 
 - モード: 作成 / 同期
 - 書き換えたファイル: <パスの一覧>（commit していない）
+- 作ったブランチ: なし / `develop`（起点 <ブランチ> @ <短縮ハッシュ>、push した / していない）
 - 要確認のまま残した項目: <節 › 項目の一覧>
 - 作らなかったファイル: <ステップ3 の表>
 ```

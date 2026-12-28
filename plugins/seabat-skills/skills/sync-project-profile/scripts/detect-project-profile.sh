@@ -17,7 +17,7 @@
 #   RESULT: OK | UNSUPPORTED <理由>
 #
 # キー:
-#   branch.develop / branch.prefix
+#   branch.develop / branch.prefix / branch.default（develop がないときだけ。develop を作る起点）
 #   rules.index / rules.dir / design.dir / readme.files
 #   command.format / command.lint / command.unit_test / command.build.android / command.build.ios / command.quick_check
 #   app_code.paths / unit_test.dirs
@@ -176,6 +176,8 @@ out.append(f"KIND: {kind}")
 gradlew = "./gradlew" if exists("gradlew") else "gradle"
 
 # ---- ブランチ ---------------------------------------------------------------
+# feature-workflow の既定のブランチ作成スキル（create-feature-branch）はプロファイルを読まず、
+# git config の gitflow.* か既定値（develop / feature/）を使う。プロファイルの値をそれと揃えるため、同じ決め方で出す
 gf_dev = git("config", "gitflow.branch.develop")
 gf_pre = git("config", "gitflow.prefix.feature")
 branches = set(git("branch", "-a", "--format=%(refname:short)").splitlines())
@@ -184,21 +186,19 @@ if gf_dev:
 elif "develop" in branches or "origin/develop" in branches:
     value("branch.develop", "develop", "develop ブランチがある")
 else:
+    # develop がないと create-feature-branch は止まる。作るか、自前のブランチ作成スキルにするかを尋ねる
+    ask("branch.develop", "develop がない（既定のブランチ作成スキルは develop を起点にするため、作るか、自前のスキルにするかを決める）")
     head = git("symbolic-ref", "--short", "refs/remotes/origin/HEAD").replace("origin/", "", 1)
     if head:
-        value("branch.develop", head, "develop がなく、リモートの既定ブランチ（origin/HEAD）")
+        value("branch.default", head, "リモートの既定ブランチ（origin/HEAD）")
     else:
         cur = [b for b in ("main", "master") if b in branches]
         if cur:
-            value("branch.develop", cur[0], "develop がなく、既定ブランチらしい名前")
-        else:
-            ask("branch.develop", "develop も既定ブランチも見つからない")
+            value("branch.default", cur[0], "既定ブランチらしい名前")
 if gf_pre:
     value("branch.prefix", gf_pre, "git config gitflow.prefix.feature")
-elif any(b.split("/", 1)[-1].startswith("feature/") or b.startswith("feature/") for b in branches):
-    value("branch.prefix", "feature/", "feature/ で始まるブランチがある")
 else:
-    ask("branch.prefix", "gitflow の設定も feature/ のブランチもない")
+    value("branch.prefix", "feature/", "gitflow.prefix.feature がなく、seabat-skills:create-feature-branch の既定")
 
 # ---- ルール・設計書・README ----------------------------------------------------
 # Claude Code はルート直下と .claude/ の下の CLAUDE.md を読む
