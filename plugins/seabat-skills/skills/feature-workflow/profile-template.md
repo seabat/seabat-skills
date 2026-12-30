@@ -85,7 +85,7 @@ operate-android-app 等）が読む、**このプロジェクト固有の値**�
 
 | プラットフォーム | 標準端末 | 物理端末 | 操作スキル | 操作レシピ |
 |---|---|---|---|---|
-| <プラットフォーム名> | <エミュレータ・シミュレータ等の名前> | <例: `--device <platform>` 指定時のみ使用可 / 非対応> | <端末を操作するスキル。例: `seabat-skills:operate-android-app` / `seabat-skills:operate-ios-app`、または自前のスキル> | <操作スキルが読むプロジェクトの手順書のパス（起動手順・画面遷移マップ）。ひな形は各操作スキルに同梱の `recipe-template.md`。例: `.claude/seabat-skills/operate-android-app/recipe.md`。自前のスキルで不要なら空欄> |
+| <プラットフォーム名> | <エミュレータ・シミュレータ等の名前。Android は実機のモデル名（例: Pixel 7a）も書ける。名前に説明を添えるときは、名前だけをバッククォートで囲む> | <例: `--device <platform>` 指定時のみ使用可 / 標準端末が実機のため使用可 / 非対応> | <端末を操作するスキル。例: `seabat-skills:operate-android-app` / `seabat-skills:operate-ios-app`、または自前のスキル> | <操作スキルが読むプロジェクトの手順書のパス（起動手順・画面遷移マップ）。ひな形は各操作スキルに同梱の `recipe-template.md`。例: `.claude/seabat-skills/operate-android-app/recipe.md`。自前のスキルで不要なら空欄> |
 
 - 端末の起動・ビルド・インストール・アプリ起動は、各操作スキル（seabat-skills の操作スキルでは操作レシピ）の「起動手順」に従う
 - テストで登録するデータの接頭辞: <例: `[test]`>（終了時にこの接頭辞のデータのみ削除する。既存データには触れない）

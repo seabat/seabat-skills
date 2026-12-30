@@ -12,6 +12,8 @@ SCRIPT="$(pwd)/plugins/seabat-skills/skills/feature-workflow/scripts/check-envir
 [ -f "$SCRIPT" ] || { echo "✘ $SCRIPT が見つからない" >&2; exit 1; }
 REAL_GIT=$(command -v git); REAL_PY=$(command -v python3)
 
+export CHECK_ENV_ADB_WAIT=0  # 実機を待つ上限。待つことを確かめるケースだけ延ばす
+
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 fails=0; total=0
@@ -68,6 +70,21 @@ check() {  # <名前> <期待の終了コード> -- <期待の行>... [!<含ま�
 }
 REAL_BASH=$(command -v bash)
 
+# 偽の adb。呼ばれるたびに回数を記録し、<空を返す回数> を過ぎたら <端末の行> を返す
+fake_adb() {  # <空を返す回数> <端末の行>
+  rm -f "$WORK/adb-calls"
+  printf '%s\n' "$2" > "$WORK/adb-line"
+  cat > "$WORK/bin/adb" <<E
+#!$REAL_BASH
+echo x >> "$WORK/adb-calls"
+n=0; while read -r _; do n=\$((n + 1)); done < "$WORK/adb-calls"
+echo "List of devices attached"
+[ \$n -gt $1 ] && echo "\$(< "$WORK/adb-line")"
+exit 0
+E
+  chmod +x "$WORK/bin/adb"
+}
+
 run_all() {
   rm -rf "$WORK/r"; mkdir -p "$WORK/r"; cd "$WORK/r" || exit 1
   "$REAL_GIT" init -q
@@ -85,7 +102,7 @@ run_all() {
   FAKE_GIT=2.39.5 check "道具と端末が足りない" 0 -- \
     "MISSING: git 2.44 以降${T}差戻しの修正を原因の commit に統合（autosquash）できない${T}git を更新する（例: brew upgrade git）" \
     "MISSING: android: android${T}工程 6・7 で Android の端末を操作できない${T}Android CLI を入れて PATH に通す" \
-    "MISSING: android: 標準端末 Pixel_9${T}工程 6・7 で Android の標準端末を起動できない${T}Android Studio の Device Manager で同名の AVD を作る（または、プロファイルの標準端末を直す）" \
+    "MISSING: android: 標準端末 Pixel_9${T}工程 6・7 で Android の標準端末を使えない${T}エミュレータなら Android Studio の Device Manager で同名の AVD を作る。実機なら USB でつなぐか、同じ Wi-Fi でつないでワイヤレスデバッグをオンにし、端末でデバッグを許可する（または、プロファイルの標準端末を直す）" \
     "MISSING: ios: maestro${T}工程 6・7 で iOS の端末を操作できない${T}Maestro CLI を入れる" \
     "OK: ios: 標準端末 iPhone 17" "RESULT: MISSING"
 
@@ -94,6 +111,32 @@ run_all() {
   check "バッククォートなしの端末名・ないシミュレータ" 0 -- \
     "OK: android: 標準端末 Tablet" \
     "MISSING: ios: 標準端末 iPhone 99${T}工程 6・7 で iOS の標準端末を起動できない${T}Xcode の Devices and Simulators で同名のシミュレータを作る（または、プロファイルの標準端末を直す）"
+
+  local d='product:lynx model:Pixel_7a device:lynx transport_id:1' no_device
+  no_device="MISSING: android: 標準端末 Pixel 7a${T}工程 6・7 で Android の標準端末を使えない${T}エミュレータなら Android Studio の Device Manager で同名の AVD を作る。実機なら USB でつなぐか、同じ Wi-Fi でつないでワイヤレスデバッグをオンにし、端末でデバッグを許可する（または、プロファイルの標準端末を直す）"
+  profile '`Pixel 7a` 実機（ワイヤレス接続）' '`iPhone 17`'
+  fake_adb 0 "adb-X-Y (2)._adb-tls-connect._tcp device $d"
+  check "実機が接続中" 0 -- "OK: android: 標準端末 Pixel 7a" "RESULT: READY"
+
+  fake_adb 2 "X  device usb:1-1 $d"
+  CHECK_ENV_ADB_WAIT=10 check "実機が遅れて一覧に出る" 0 -- "OK: android: 標準端末 Pixel 7a" "RESULT: READY"
+
+  fake_adb 0 "X  unauthorized usb:1-1 $d"
+  check "実機が unauthorized" 0 -- "$no_device" "RESULT: MISSING"
+  fake_adb 0 "X  offline $d"
+  check "実機が offline" 0 -- "$no_device" "RESULT: MISSING"
+  fake_adb 0 "X  device product:p model:Pixel_7 device:Pixel_7a transport_id:1"
+  check "別のモデルの実機だけが接続中" 0 -- "$no_device" "RESULT: MISSING"
+
+  profile '`SM-A000X`' '`iPhone 17`'
+  fake_adb 0 "X  device product:p model:SM_A000X device:p transport_id:1"
+  check "モデル名の記号の違いを吸収する" 0 -- "OK: android: 標準端末 SM-A000X" "RESULT: READY"
+
+  profile '`Pixel_9` AVD' '`iPhone 17`'
+  fake_adb 99 ""
+  check "AVD がある" 0 -- "OK: android: 標準端末 Pixel_9" "RESULT: READY"
+  total=$((total + 1))
+  if [ -e "$WORK/adb-calls" ]; then echo "✘ AVD があるのに adb を呼んだ"; fails=$((fails + 1)); else echo "✔ AVD があれば adb を呼ばない（待たない）"; fi
 
   profile '' '<標準端末>'
   sed -i.bak 's/operate-ios-app/my-ios-skill/' .claude/seabat-skills/profile.md
