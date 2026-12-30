@@ -8,9 +8,12 @@
 #
 # 確かめるもの（プロファイル .claude/seabat-skills/profile.md の「プラットフォーム」節の行の分だけ）:
 #   共通     git 2.44 以降（差戻しの修正を原因の commit に統合する autosquash に使う）
-#   android  操作スキルが seabat-skills:operate-android-app なら android（Android CLI）・adb。標準端末の AVD があるか
+#   android  操作スキルが seabat-skills:operate-android-app なら android（Android CLI）・adb。標準端末の AVD があるか、
+#            なければ同じモデル名の実機が接続中か（adb devices -l の状態が device のもの）
 #   ios      操作スキルが seabat-skills:operate-ios-app なら xcodebuild・xcrun・maestro。標準端末のシミュレータがあるか
 #   標準端末は、セルの中のバッククォートで囲んだ名前（なければセル全体）で探す。空欄なら確かめない
+#   実機は adb サーバーの起動直後だと一覧に出るまで数秒かかるため、見つからないときだけ、上限つきで待って確かめ直す
+#   （上限の秒数は環境変数 CHECK_ENV_ADB_WAIT。既定 12。adb サーバーが動いていなければ adb が起動する）
 #
 # 出力（1行1件）:
 #   OK: <項目>
@@ -38,6 +41,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 out, missing = [], False
 
@@ -94,6 +98,31 @@ def name_in(cell):
     return "" if not cell or cell.startswith("<") else cell
 
 
+def adb_model(name):
+    # adb devices -l は、モデル名の英数字以外を1バイトずつ _ に置き換えて出す（Pixel 7a → Pixel_7a）
+    return re.sub(rb"[^A-Za-z0-9]", b"_", name.encode()).decode()
+
+
+def connected_device(name):
+    """同じモデル名の実機が接続中か。見つからなければ上限まで待って確かめ直す"""
+    if not shutil.which("adb"):
+        return False
+    try:
+        limit = float(os.environ.get("CHECK_ENV_ADB_WAIT") or 12)
+    except ValueError:
+        limit = 12
+    deadline = time.monotonic() + limit
+    while True:
+        for line in (run(["adb", "devices", "-l"], timeout=10) or "").splitlines():
+            # 状態が device の行だけを見る（unauthorized・offline は使えない。シリアルは空白を含むことがある）
+            m = re.search(r"\sdevice\s(?:.*\s)?model:(\S+)", line)
+            if m and adb_model(m.group(1)) == adb_model(name):
+                return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(1)
+
+
 # ---- 共通: git のバージョン ----------------------------------------------------------
 v = run(["git", "--version"]) or ""
 m = re.search(r"(\d+)\.(\d+)", v)
@@ -121,11 +150,11 @@ for row in rows:
             emu = os.path.join(sdk, "emulator", "emulator")
             emu = emu if os.path.exists(emu) else shutil.which("emulator")
             avds = (run([emu, "-list-avds"]) or "").split() if emu else []
-            if device in avds:
+            if device in avds or connected_device(device):
                 ok(f"android: 標準端末 {device}")
             else:
-                miss(f"android: 標準端末 {device}", "工程 6・7 で Android の標準端末を起動できない",
-                     "Android Studio の Device Manager で同名の AVD を作る（または、プロファイルの標準端末を直す）")
+                miss(f"android: 標準端末 {device}", "工程 6・7 で Android の標準端末を使えない",
+                     "エミュレータなら Android Studio の Device Manager で同名の AVD を作る。実機なら USB でつなぐか、同じ Wi-Fi でつないでワイヤレスデバッグをオンにし、端末でデバッグを許可する（または、プロファイルの標準端末を直す）")
 
     elif plat == "ios":
         if "seabat-skills:operate-ios-app" in skill:

@@ -144,7 +144,7 @@ feature-workflow の各工程を担うサブエージェントです。`seabat-s
 5. **pre-commit フックを設定する**（任意）— フックから `claude -p "/seabat-skills:check-project-rule-compliance --staged"` を呼ぶ場合は、
    commit する**各マシンにこのプラグインを導入**します
 
-端末を操作する道具（Android CLI・`adb`・Xcode・Maestro CLI・Maestro MCP の登録）、プロファイルの標準端末（AVD・シミュレータ）、Git 2.44 以降は、
+端末を操作する道具（Android CLI・`adb`・Xcode・Maestro CLI・Maestro MCP の登録）、プロファイルの標準端末（AVD・シミュレータ、または接続した Android の実機）、Git 2.44 以降は、
 マシンごとに用意します。`/seabat-skills:feature-workflow` は起動のたびに工程 0 でこれらを確かめ、足りなければ設計に入る前に知らせます
 （テスト工程で初めて止まらないようにするため）。
 
