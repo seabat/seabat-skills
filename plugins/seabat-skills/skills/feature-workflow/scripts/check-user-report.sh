@@ -26,7 +26,7 @@
 #             未決事項（ID は 未決-n）: 決めること・選択肢・推奨・理由
 #   review    R-n: 区分・起きること・原因・直すと
 #   test      任意の ID: 確かめたこと・期待・起きたこと・判定
-#   proposal  提案-n: 対象・変更内容・理由
+#   proposal  提案-n: 対象・区分・変更内容・理由
 #
 # 出力（1行目）と終了コード:
 #   OK               0  ブロックがあり、すべての項目が必須の欄をそろえている（「なし」も含む）
@@ -79,7 +79,7 @@ printf '%s\n' "$block" | awk -v kind="$kind" '
     }
     if (kind == "review")   return (id ~ /^R-[0-9]+$/)    ? "区分|起きること|原因|直すと" : "?"
     if (kind == "test")     return "確かめたこと|期待|起きたこと|判定"
-    if (kind == "proposal") return (id ~ /^提案-[0-9]+$/) ? "対象|変更内容|理由" : "?"
+    if (kind == "proposal") return (id ~ /^提案-[0-9]+$/) ? "対象|区分|変更内容|理由" : "?"
   }
   function finish(   n, i, f) {
     if (cur == "") return
@@ -112,11 +112,11 @@ printf '%s\n' "$block" | awk -v kind="$kind" '
     label = substr(s, 1, RSTART - 1)
     body = substr(s, RSTART + RLENGTH); sub(/^[[:space:]]*/, "", body)
     if (body != "") have[label] = 1
-    # 本文が次の行に続く形（「- 選択肢:」の下に箇条書き）も欄があるとみなす
+    # 本文が次の行に続く形（「- 選択肢:」の下に、字下げした箇条書きか番号付きの一覧）も欄があるとみなす
     else pending = label
     next
   }
-  pending != "" && /^[[:space:]]+- / { have[pending] = 1; pending = ""; next }
+  pending != "" && /^[[:space:]]+(-|[0-9]+\.) / { have[pending] = 1; pending = ""; next }
   # 空行は読み飛ばす（「- 選択肢:」の後に空行を挟んで箇条書きが続く形でも、欄の続きとみなすため）
   /^[[:space:]]*$/ { next }
   { pending = "" }
