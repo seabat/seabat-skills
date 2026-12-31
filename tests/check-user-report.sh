@@ -207,7 +207,37 @@ expect "proposal: 欠け" proposal MISSING 1 "提案-1: 「理由」の欄がな
 <!-- user-report:proposal -->
 ### 提案-1 確かめられない記述は消さない
 - 対象: update-readme
+- 区分: プラグイン側で対応
 - 変更内容: 判断の基準に1行足す
+<!-- /user-report -->
+EOF
+
+expect "proposal: 区分の欠け" proposal MISSING 1 "提案-1: 「区分」の欄がない" <<'EOF'
+<!-- user-report:proposal -->
+### 提案-1 確かめられない記述は消さない
+- 対象: update-readme
+- 変更内容: 判断の基準に1行足す
+- 理由: 確かめられない記述を消してしまったため
+<!-- /user-report -->
+EOF
+
+expect "proposal: 表だけでは欠け" proposal MISSING 1 "項目（### <ID> <名前>）がなく" <<'EOF'
+<!-- user-report:proposal -->
+| ID | 対象 | 内容 | 理由 |
+|---|---|---|---|
+| 提案-1 | update-readme | 判断の基準に1行足す | 確かめられない記述を消してしまったため |
+<!-- /user-report -->
+EOF
+
+expect "proposal: 変更内容が番号付きの一覧" proposal OK 0 <<'EOF'
+<!-- user-report:proposal -->
+### 提案-1 画像の大きさを指定する
+- 対象: compose-kmp.md
+- 区分: 承認要
+- 変更内容:
+  1. 本文に節を足す
+  2. 判定基準の表に行を足す
+- 理由: スクロール中に表示がずれたため
 <!-- /user-report -->
 EOF
 

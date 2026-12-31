@@ -12,13 +12,13 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 提案の書き方は `seabat-skills:propose-agent-doc-updates` が定める。
 ルールは自動レビュー（commit の可否）の判定基準にもなるため、**承認された提案だけを反映する**。
 
-プロジェクトの `.claude/seabat-skills/profile.md`（プロファイル）を読む。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください。`/seabat-skills:sync-project-profile` で作れます（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない
+プロジェクトの `.claude/seabat-skills/profile.md`（プロファイル）を読む。なければ作業を始めずに止まり、「プロファイルを `.claude/seabat-skills/profile.md` に置いてください。`/seabat-skills:sync-project-profile` で作れます（旧パス `.claude/seabat-skills-profile.md` などにある場合は移してください）」と伝える。旧パスのファイルは読まない。
 
 ## 引数
 
 | 引数 | 意味 |
 |---|---|
-| `<提案一覧>` | 承認された提案 |
+| `<提案一覧>` | 承認された提案（対象・区分・変更内容・理由） |
 | `--base <branch>` | 反映後のルール再検査に渡す比較基準 |
 
 ---
@@ -33,18 +33,18 @@ allowed-tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 2. 対象ファイルを読み、**そのファイルの既存の書式に合わせて**反映する
    - ルールファイルに判定基準節（チェック対象ファイル・ID 付きチェック項目・必須 / 推奨）がある場合は、
      項目の追加・変更も同じ形式・連番で行う
-   - デグレ防止チェックのように独自形式（`CHECK-N` 等）があるファイルは、その形式に従う
+   - 過去のデグレの再発防止チェックのように独自形式（`CHECK-N` 等）があるファイルは、その形式に従う
 3. ルール（判定基準を持つファイル）を変更した場合は、プロファイルの「ルール検査」スキルを `--base` 付きで
    再実行し、今回の実装差分が更新後のルールにも適合することを確認する。FAIL が出たら、反映を止めて
    状況を返す（実装を直すか、ルール案を見直すかはユーザーが決める）
-4. `seabat-skills:commit-changes` スキルで、実装とは**別の commit** にする（目的: ルール・スキル更新の反映）
+4. `seabat-skills:commit-changes` スキルで、実装とは**別の commit** にする（目的: エージェント向け文書の更新の反映）
 
 `seabat-skills:doc-updater` から使うときは、ここで作業を終えず、doc-updater の残りの手順（README の更新）に戻る。
 
-### 出力
+## 出力
 
 ```markdown
-## ルール・スキル更新の反映
+## エージェント向け文書の更新の反映
 | # | 対象 | 結果 |
 |---|---|---|
 | 1 | <ファイル>.md | 反映（チェック項目を追加） |

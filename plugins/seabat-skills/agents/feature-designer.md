@@ -67,7 +67,7 @@ model: opus
 <!-- /user-report -->
 
 ## エージェント向け文書の更新の提案
-（提案があれば `seabat-skills:propose-agent-doc-updates` の提案形式の表をここに置き、下のブロックの「なし」を提案-n の項目に置き換える。提案がなくてもブロックは省かない）
+（提案があれば、ブロックの「なし」を、提案ごとの見出し「### 提案-n <名前>」と「- 対象:」「- 区分:」「- 変更内容:」「- 理由:」の箇条書きに置き換える。表にはしない。書き方は `seabat-skills:propose-agent-doc-updates`。提案がなくてもブロックは省かない）
 <!-- user-report:proposal -->
 なし
 <!-- /user-report -->
