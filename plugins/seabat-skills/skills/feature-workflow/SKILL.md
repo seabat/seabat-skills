@@ -29,7 +29,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
 | `design` | 設計担当 | 変更の要点、受け入れ条件の中身、未決事項（選択肢ごとに何が起きるか・推奨） |
 | `review` | レビュー担当 | 指摘ごとの、起きること・原因・直すと何が変わるか |
 | `test` | テスト担当 | 差戻し対象・要確認ごとの、確かめたこと・期待・起きたこと |
-| `proposal` | 全担当 | ルール・スキル更新の提案ごとの、対象・変更内容・理由 |
+| `proposal` | 全担当 | エージェント向け文書の更新の提案ごとの、対象・変更内容・理由 |
 
 ブロックを受け取ったら、次の順に行う。
 
@@ -67,12 +67,13 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
 | 実装 | `seabat-skills:feature-implementer` | エージェント |
 | レビュー | `seabat-skills:code-reviewer` | エージェント |
 | テスト | `seabat-skills:tester` | エージェント |
-| ルール・スキル・README の更新 | `seabat-skills:doc-updater` | エージェント |
+| エージェント向け文書・README の更新 | `seabat-skills:doc-updater` | エージェント |
 | 設計書・作業メモ | `seabat-skills:write-design-doc` | スキル |
 | 起点推定・ブランチ作成 | プロファイルの「役割とスキル」節の「ブランチ作成」行のスキル。行がない・空なら `seabat-skills:create-feature-branch`（Git Flow 向け）。以下「ブランチ作成スキル」 | スキル |
 | commit | `seabat-skills:commit-changes` | スキル |
 | プロファイルの作成 | `seabat-skills:sync-project-profile` | スキル |
-| ルール・スキル更新 | `seabat-skills:update-rules` | スキル |
+| エージェント向け文書の更新の提案 | `seabat-skills:propose-agent-doc-updates` | スキル |
+| エージェント向け文書の更新の反映 | `seabat-skills:apply-agent-doc-updates` | スキル |
 
 プロジェクト固有の設定（コマンド・端末・ブランチ規則・役割ごとのスキル）は、プロファイル
 `.claude/seabat-skills/profile.md`（プロジェクトルートからの相対パス）にある。**最初に読むこと。**
@@ -116,7 +117,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, AskUserQuestio
    ↑ 4〜7 で差戻し対象があれば 3 へ（全体で最大3周）
 ★ 結果の承認
 8. commit 列の確定
-9. ルール・スキル・README の更新: seabat-skills:doc-updater（別 commit）
+9. エージェント向け文書・README の更新: seabat-skills:doc-updater（別 commit）
 10. PR（確認後）
 ```
 
@@ -197,7 +198,7 @@ AskUserQuestion で確認する。
 3. 設計書を `seabat-skills:commit-changes` で commit する（通常モードのみ。目的: 設計書の追加）。
    4 のルール更新の反映より前に行う（未 commit の設計書が反映の commit に巻き込まれないようにするため）。
    以降、設計書は記録ファイルとして工程 8 まで commit しない（「commit の方針」）
-4. 設計の承認で承認されたルール・スキル更新があれば、`seabat-skills:update-rules apply` で**実装の前に**反映する
+4. 設計の承認で承認されたエージェント向け文書の更新があれば、`seabat-skills:apply-agent-doc-updates` で**実装の前に**反映する
    （実装担当・レビュー担当がその内容に従えるようにするため）。反映は `seabat-skills:doc-updater` を起動して任せる
    （渡すもの: 承認された提案の一覧、README 更新「しない」。README はブランチの最終状態に対して工程 9 で1回だけ更新する）
 
@@ -377,9 +378,9 @@ bash "${CLAUDE_SKILL_DIR}/scripts/detect-app-change.sh" <起点>
 実装担当には、選ばれた指摘の一覧に加えて「対応を選ばれた推奨指摘である（必須でなくても直す対象。差戻しの周回数には数えない）」旨を伝える。
 受け入れ条件が変わる修正なら、受け入れテストは `acceptance create` からやり直す（「差戻しの判断」節と同じ）。
 
-## 9. ルール・スキル・README の更新
+## 9. エージェント向け文書・README の更新
 
-`seabat-skills:doc-updater` を起動して、結果の承認で選ばれた提案を反映させ（内部で `seabat-skills:update-rules apply` を使う）、
+`seabat-skills:doc-updater` を起動して、結果の承認で選ばれた提案を反映させ（内部で `seabat-skills:apply-agent-doc-updates` を使う）、
 README を更新させる（プロファイルの「README 更新」スキルを使う）。どちらも実装とは別の commit になる。
 渡すもの: 選ばれた提案の一覧、起点ブランチ（`--base` 用）、README 更新「する / しない」（下記）。
 

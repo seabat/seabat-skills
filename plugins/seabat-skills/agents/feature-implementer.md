@@ -54,8 +54,8 @@ model: opus
 - commit: <短縮ハッシュと1行目の一覧>（差戻し時は、統合先の commit と autosquash 後の一覧）
 - （差戻し時）対応した指摘: <ID と対応内容>、対応しなかった指摘: <ID と理由>
 
-## ルール・スキル更新の提案
-（提案があれば `seabat-skills:update-rules` の提案形式の表をここに置き、下のブロックの「なし」を提案-n の項目に置き換える。提案がなくてもブロックは省かない）
+## エージェント向け文書の更新の提案
+（提案があれば `seabat-skills:propose-agent-doc-updates` の提案形式の表をここに置き、下のブロックの「なし」を提案-n の項目に置き換える。提案がなくてもブロックは省かない）
 <!-- user-report:proposal -->
 なし
 <!-- /user-report -->

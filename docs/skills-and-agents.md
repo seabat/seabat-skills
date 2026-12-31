@@ -71,7 +71,8 @@ git mv .claude/seabat-skills-profile.md .claude/seabat-skills/profile.md   # 旧
 | `seabat-skills:verify-regression` | Android と iOS の両方を持つアプリ（KMP / CMP）のリグレッションテスト（既存機能のデグレ確認）。プロファイルの「リグレッション」節のテストケース集を現在のコードと照合して棚卸しし、差分から影響を受けるケースを選ぶ選定モード（`--affected`）と、プロファイルの操作スキルで端末を操作してケースを実行し、結果（PASS / FAIL / 環境起因 / SKIP）を記録する実行モード（`--no-record` で記録せず記録値を返す）を持つ。プロファイルの「リグレッション」行に指定すると、テスト工程の `seabat-skills:tester` から呼ばれる。テストケース集のひな形（書き方の決まりと例）を `test-cases-template.md` として同梱し、ケース集のファイルがなければその場所を示して止まる | プロファイル（「リグレッション」節と、「プラットフォーム」節の `android` / `ios` の行） |
 | `seabat-skills:operate-android-app` | Android アプリをエミュレータ / 実機で操作する。Android CLI と adb で UI レイアウトの取得（`layout` / `layout --diff`）・タップ・テキスト入力・スワイプを行い、トークン節約の規則に従って画面を確かめる。起動手順（端末の決定・ビルドとインストール・アプリ起動）・画面遷移マップ・機能別の確認手順は、プロファイルの「プラットフォーム」節の `android` の行の「操作レシピ」列が指すプロジェクトのファイルから読む。レシピのひな形 `recipe-template.md` を同梱し、レシピがなければ端末の準備はその場所を示して止まる（起動中のアプリの画面操作だけは続ける）。プロファイルの「操作スキル」列に指定すると、`seabat-skills:verify-acceptance`・`seabat-skills:verify-regression` から呼ばれる | Android CLI（`android` コマンド）、`adb`、プロファイルの操作レシピ（端末の準備をする場合） |
 | `seabat-skills:operate-ios-app` | iOS アプリをシミュレータ / 実機で操作する。Maestro MCP で UI 階層の取得（`inspect_screen`）・タップ・テキスト入力・スワイプを行う。起動中のシミュレータを先に確かめてから対象を決め、Simulator.app を前面化する。起動手順・画面遷移マップ・機能別の確認手順は、プロファイルの「プラットフォーム」節の `ios` の行の「操作レシピ」列が指すプロジェクトのファイルから読む。レシピのひな形 `recipe-template.md` を同梱し、レシピがなければ端末の準備はその場所を示して止まる（起動中のアプリの画面操作だけは続ける）。プロファイルの「操作スキル」列に指定すると、`seabat-skills:verify-acceptance`・`seabat-skills:verify-regression` から呼ばれる | Xcode（`xcodebuild`・`xcrun simctl`）、Maestro CLI、Maestro MCP の登録（サーバー名 `maestro`。`claude mcp add -s user maestro -- maestro mcp`。ツール名 `mcp__maestro__*` は登録名に依存する）、プロファイルの操作レシピ（端末の準備をする場合） |
-| `seabat-skills:update-rules` | 開発中に得た知見をルール・スキルへの更新提案としてまとめ（`propose`）、承認された提案を既存の書式に合わせて反映し、別 commit にする（`apply`）。プラグインのスキル・エージェントへの提案は反映せず、seabat-skills 側で別途対応する | プロファイル |
+| `seabat-skills:propose-agent-doc-updates` | 開発中に得た知見を、エージェントが読むプロジェクトの文書（ルール・プロファイル・操作レシピなど）への更新提案としてまとめる。文書は書き換えない（[仕組み](#開発中の気づきをルールと操作レシピに反映する仕組み)） | プロファイル |
+| `seabat-skills:apply-agent-doc-updates` | 承認された提案を既存の書式に合わせて反映し、ルールを再検査して、実装とは別の commit にする。プラグインのスキル・エージェントへの提案は反映せず、seabat-skills 側で別途対応する | プロファイル |
 | `seabat-skills:update-readme` | プロファイルの「README」節に定義された README ごとの管轄セクションと情報源を読み、ずれている箇所だけを直す。プロファイルの「README 更新のきっかけ」節のパスのファイルを変えたときや、依頼されたときに使う。`/feature-workflow` の中では工程 9 の `seabat-skills:doc-updater` が `--no-confirm` で呼ぶ | プロファイルの「README」節 |
 | `seabat-skills:check-project-rule-compliance` | プロジェクトのルール（既定 `.claude/rules/`）の全ルールに現在の差分が準拠しているかを、各ルールの末尾の「## 判定基準」節（以前の見出し「## 判定基準（check-project-rule-compliance）」も可）に従ってレビューする（判定は差分の追加・変更行のみ。必須は FAIL、推奨は WARN）。指摘・修正案の提示のみ行う。`--staged` で pre-commit フック用の判定マーカーを出す。`seabat-skills:code-reviewer` からも呼ばれる | ルールファイル（既定 `.claude/rules/`） |
 | `seabat-skills:create-feature-branch` | Git Flow の feature ブランチを作る。要件から `feature/<動詞始まりの kebab-case>` の名前を作り、`develop` を fast-forward で最新にしてから切る。`develop` に未マージの `feature/*` 上や同名ブランチがある場合はそれを使う（マージ済みなら使わない。hotfix・release は扱わない） | `git`、Git Flow の開発ブランチ（`develop`。`git flow init` 済みならその設定に従う） |
@@ -107,7 +108,7 @@ feature-workflow の各工程を担うサブエージェントです。`seabat-s
 | `seabat-skills:feature-implementer` | 承認済みの設計書（または作業メモ）に沿って実装する実装担当。差戻し時は必須の指摘だけを直す。引き渡し前に `seabat-skills:verify-build quick` を通し、変更のまとまりごとに commit する。差戻しの修正は原因の commit に統合する |
 | `seabat-skills:code-reviewer` | 差分を ①設計書との照合 ②プロジェクトルール（`seabat-skills:check-project-rule-compliance`）③言語・フレームワーク特有の落とし穴とセキュリティ ④正しさ（組み込みの `/code-review`）の観点でレビューし、必須 / 推奨と根拠付きの1つの指摘リストを返す。コードは編集しない |
 | `seabat-skills:tester` | 単体テスト・受け入れテスト・リグレッションテストを担うテスト担当。受け入れテストとリグレッションテストは、ケース作成・対象選定を1体で行ったあと、端末での実行をプラットフォームごとに並列で行う。プロダクションコードは直さずに差し戻す |
-| `seabat-skills:doc-updater` | 承認済みのルール・スキル・エージェント定義の更新提案を `update-rules apply` で反映（ルール再検査つき）し、README をプロファイルの「README 更新」スキルで更新して、それぞれ実装とは別の commit にするドキュメント更新担当。README の更新は工程 9 でブランチの最終状態に対して1回だけ行う（提案がなくても起動される）。書き込めるのは提案の対象ファイルと README だけ |
+| `seabat-skills:doc-updater` | 承認済みの、エージェント向け文書の更新提案を `seabat-skills:apply-agent-doc-updates` で反映（ルール再検査つき）し、README をプロファイルの「README 更新」スキルで更新して、それぞれ実装とは別の commit にするドキュメント更新担当。README の更新は工程 9 でブランチの最終状態に対して1回だけ行う（提案がなくても起動される）。書き込めるのは提案の対象ファイルと README だけ |
 
 ## テストの種類
 
@@ -150,9 +151,9 @@ flowchart TD
 |---|---|---|
 | 1. 読む | 設計・実装・レビュー・テストの各エージェント | `seabat-skills:gather-project-context` で、作業に関係するルールとスキルを選んで読む。操作レシピは、端末を操作するときに読む |
 | 2. 開発する | 同上 | 作業の中で、同じ型で再発しうる不具合や、実態と合わない手順に気づく |
-| 3. 提案する | 同上 | 報告の最後の「ルール・スキル更新の提案」に、対象・変更内容・理由を書く。提案がなくても「なし」と書くので、書き忘れと区別できる |
+| 3. 提案する | 同上 | 報告の最後の「エージェント向け文書の更新の提案」に、対象・変更内容・理由を書く。提案がなくても「なし」と書くので、書き忘れと区別できる |
 | 4. 人が選ぶ | あなた | 提案を読み、反映するものを選ぶ。設計中の提案は設計の承認で、それ以外は結果の承認で選ぶ |
-| 5. 反映する | `seabat-skills:doc-updater` | 選ばれた提案だけを `seabat-skills:update-rules apply` で書く。ルールを変えたら、今回の差分が新しいルールに合うかも検査する |
+| 5. 反映する | `seabat-skills:doc-updater` | 選ばれた提案だけを `seabat-skills:apply-agent-doc-updates` で書く。ルールを変えたら、今回の差分が新しいルールに合うかも検査する |
 
 設計の承認で選んだ提案は、実装の前に反映されます。そのため、新しく決めた規約は同じ開発の実装とレビューから使われます。
 
@@ -174,10 +175,10 @@ flowchart TD
 | 閉じる途中の画面から撮影画面を開くと、撮った画像が別の予約に入った | レビュー | ルールに、画面の間でデータを渡すときの必須のチェック項目が増えた |
 | `adb shell input text` で長い URL を送ると、途中で切れた | テスト | Android の操作レシピに、分けて送る手順が増えた |
 
-仕組みで決まっているのは、提案の欄を必ず書くことと、何を提案するかの基準（`seabat-skills:update-rules` の「提案すべきもの」）です。
+仕組みで決まっているのは、提案の欄を必ず書くことと、何を提案するかの基準（`seabat-skills:propose-agent-doc-updates` の「提案すべきもの」）です。
 何に気づくかは作業の内容によるため、提案が出ない回もあります。
 
-開発の途中でなくても、「この学びをルールに入れて」と頼めば `seabat-skills:update-rules` が起動します。
+開発の途中でなくても、「この学びをルールに入れて」と頼めば `seabat-skills:propose-agent-doc-updates` が起動します。
 
 ## feature-workflow のセットアップ手順
 

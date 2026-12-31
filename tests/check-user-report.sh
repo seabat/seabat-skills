@@ -218,7 +218,7 @@ expect "種類の誤り" unknown "ERROR:" 2 </dev/null
 P="$(pwd)/plugins/seabat-skills"
 # 提案の節は全担当が書くため、各エージェントの雛形（提案がないときの「なし」のブロック）も確かめる
 for pair in "design:agents/feature-designer.md" "review:agents/code-reviewer.md" \
-            "test:agents/tester.md" "proposal:skills/update-rules/SKILL.md" \
+            "test:agents/tester.md" "proposal:skills/propose-agent-doc-updates/SKILL.md" \
             "proposal:agents/feature-designer.md" "proposal:agents/feature-implementer.md" \
             "proposal:agents/code-reviewer.md" "proposal:agents/tester.md"; do
   kind=${pair%%:*}; def=${pair#*:}
