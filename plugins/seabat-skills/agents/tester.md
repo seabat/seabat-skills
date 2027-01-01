@@ -29,8 +29,8 @@ model: sonnet
 | 指定 | 体数 | 何をするか |
 |---|---|---|
 | `unit` | 1体 | **単体テスト**: `seabat-skills:gather-project-context` で関連ルールを把握 → `seabat-skills:write-unit-tests` でテストを追加・更新 → `seabat-skills:verify-build full --base <起点>` で lint・全単体テスト・ビルドを検証（実行条件の判定にブランチの差分を含めるため）。テストコードの誤りは直して再実行し、プロダクションコードの誤りは差し戻す |
-| `acceptance create` | 1体 | **受け入れテスト（ケース作成）**: `seabat-skills:verify-acceptance create` で受け入れ条件から `AT-n` を作り、設計書に書く（進行役から単体テストを省いたと伝えられたら `--unit-skipped` を付ける）（作業メモなら `seabat-skills:verify-acceptance create --memo` で作り、返答で返す） |
-| `acceptance run <platform>` | プラットフォームごとに並列 | **受け入れテスト（実行）**: `seabat-skills:verify-acceptance run <platform> <設計書パス> --no-record` で端末で実行し、結果（記録値を含む）を返答で返す。設計書には書き込まない（下記「commit」節の並列の担当の規則）。作業メモなら `run <platform> --memo` で実行し、結果を返答で返す。進行役からビルド・インストール済みと伝えられた場合は、そのことをスキルに伝え、ビルド・インストールを省いて端末操作から始めさせる |
+| `acceptance create` | 1体 | **受け入れテスト（ケース作成）**: `seabat-skills:verify-acceptance create` で受け入れ条件から `AT-n` を作り、設計書に書く（進行役から単体テストを省いたと伝えられたら `--unit-skipped` を付ける）（作業メモなら `seabat-skills:verify-acceptance create --memo` で作り、ケースの表・実行範囲・端末で確かめない条件・要確認を返答で返す。起点ブランチと、渡された単体テストとの対応をスキルに伝える） |
+| `acceptance run <platform>` | プラットフォームごとに並列 | **受け入れテスト（実行）**: `seabat-skills:verify-acceptance run <platform> <設計書パス> --no-record` で端末で実行し、結果（記録値を含む）を返答で返す。設計書には書き込まない（下記「commit」節の並列の担当の規則）。作業メモなら `run <platform> --memo` で実行し、結果を返答で返す（実行する No. を渡されたら、そのケースだけを実行させる）。進行役からビルド・インストール済みと伝えられた場合は、そのことをスキルに伝え、ビルド・インストールを省いて端末操作から始めさせる |
 | `acceptance run local` | 1体 | **受け入れテスト（端末を使わない実行）**: `seabat-skills:verify-acceptance run local <設計書パス> --no-record` で、確かめ方が `コマンド` / `claude -p` のケースを実行し、結果（記録値を含む）を返答で返す。設計書には書き込まない。作業メモなら `run local --memo` |
 | `regression select` | 1体 | **リグレッションテスト（対象選定）**: プロファイルの「リグレッション」スキルを選定モードで呼び、棚卸し（定着させる受け入れテストケースの追加を含む）とプラットフォームごとの対象 No. の選定を行う |
 | `regression run <platform>` | プラットフォームごとに並列 | **リグレッションテスト（実行）**: 同スキルを実行モード（`<platform> <No.一覧>`、棚卸し省略、記録しない指定付き。呼び方はプロファイルの「リグレッション」行）で呼び、結果（記録値を含む）を返答で返す。ケース集には書き込まない。進行役からビルド・インストール済みと伝えられた場合は、そのことをスキルに伝え、ビルド・インストールを省いて端末操作から始めさせる |
@@ -41,6 +41,8 @@ model: sonnet
 
 - 指定（上表）、設計書のパスまたは作業メモ本文、起点ブランチ名
 - （実行時）受け入れテストケース、またはリグレッション対象の No. 一覧、`--device` の有無
+- （作業メモの `acceptance create`）受け入れ条件と単体テストの対応。作り直しなら前回のケースの表（内容が変わらないケースの No. を変えない）
+- （作業メモの `acceptance run`）一部だけを再実行する場合は、実行する No.
 
 ## 判断基準
 
@@ -77,9 +79,10 @@ model: sonnet
 
 ```markdown
 ## テスト結果（<指定>）
-- 単体テスト: 追加 n件、AC 対応 <要約>、verify-build: 成功 / 失敗           ← unit
+- 単体テスト: 追加 n件、AC 対応 <要約。作業メモでは [単体] の条件ごとに、確認したテスト名か「なし」>、verify-build: 成功 / 失敗（作業メモではビルドしたプラットフォームも書く）  ← unit
 - commit: <短縮ハッシュと1行目の一覧>                                         ← unit
 - 受け入れテストケース: AT-1〜AT-n を作成                                   ← acceptance create
+- 実行範囲 / 端末で確かめない条件: <verify-acceptance の create --memo の出力のまま>  ← acceptance create（作業メモのみ）
 - リグレッション対象: <platform>: <No.> …（選定理由の要約）                  ← regression select
 - 使用端末 / 結果: PASS n / FAIL n / 環境起因 n / SKIP n、記録値（ケースごと）   ← 各 run
 
