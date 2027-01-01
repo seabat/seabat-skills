@@ -50,7 +50,11 @@ Claude Code のセッション内からも実行できます。
     ├── check-skills.sh                       # スキル構成の検査
     ├── check-detect-app-versions.sh          # increment-app-version の検出スクリプトの回帰検査
     ├── check-detect-app-change.sh            # feature-workflow のアプリのコードの変更の判定の回帰検査
-    └── check-detect-readme-change.sh         # feature-workflow の README 更新のきっかけの判定の回帰検査
+    ├── check-detect-readme-change.sh         # feature-workflow の README 更新のきっかけの判定の回帰検査
+    ├── check-user-report.sh                  # feature-workflow のユーザー向け報告の形の検査の回帰検査
+    ├── check-sync-project-profile.sh         # sync-project-profile のスクリプトの回帰検査
+    ├── check-workflow-environment.sh         # feature-workflow の環境の確認の回帰検査
+    └── check-release-branch.sh               # start / finish-release-branch の判定の回帰検査
 ```
 
 `docs/expected-behavior/` にはスキルの期待動作とアサーションを置いています。
@@ -66,6 +70,10 @@ bash tests/check-skills.sh
 bash tests/check-detect-app-versions.sh   # increment-app-version の検出スクリプトを変えた場合
 bash tests/check-detect-app-change.sh    # feature-workflow の detect-app-change.sh を変えた場合
 bash tests/check-detect-readme-change.sh # feature-workflow の detect-readme-change.sh を変えた場合
+bash tests/check-user-report.sh          # feature-workflow の check-user-report.sh を変えた場合
+bash tests/check-sync-project-profile.sh # sync-project-profile のスクリプトかプロファイルのテンプレートを変えた場合
+bash tests/check-workflow-environment.sh # feature-workflow の check-environment.sh を変えた場合
+bash tests/check-release-branch.sh       # start / finish-release-branch のスクリプトを変えた場合
 ```
 
 ## ライセンス

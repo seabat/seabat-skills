@@ -39,3 +39,19 @@ jobs:
       # feature-workflow の README 更新のきっかけの判定スクリプトを、一時リポジトリで確かめる
       - name: README 更新のきっかけの判定スクリプトを検査する
         run: bash tests/check-detect-readme-change.sh
+
+      # feature-workflow のユーザー向け報告の形の検査スクリプトを、生成したフィクスチャで確かめる
+      - name: ユーザー向け報告の形の検査スクリプトを検査する
+        run: bash tests/check-user-report.sh
+
+      # sync-project-profile の検出・差分のスクリプトを、生成したフィクスチャで確かめる
+      - name: プロファイル同期のスクリプトを検査する
+        run: bash tests/check-sync-project-profile.sh
+
+      # feature-workflow の環境の確認スクリプトを、PATH を偽のコマンドにして確かめる
+      - name: 環境の確認スクリプトを検査する
+        run: bash tests/check-workflow-environment.sh
+
+      # start-release-branch・finish-release-branch の判定スクリプトを、一時リポジトリと偽の gh で確かめる
+      - name: リリースブランチの判定スクリプトを検査する
+        run: bash tests/check-release-branch.sh
